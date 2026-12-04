@@ -1,0 +1,53 @@
+import { notFound } from "next/navigation";
+import WatchClient, { type WatchVideo } from "@/components/WatchClient";
+import { fetchVideoMeta, checkEligibility } from "@/lib/youtube";
+import { getSupabaseAdmin } from "@/lib/supabase";
+import { RULES } from "@/lib/rules";
+
+export const dynamic = "force-dynamic";
+
+export default async function WatchPage({
+  params,
+}: {
+  params: Promise<{ videoId: string }>;
+}) {
+  const { videoId } = await params;
+  const meta = await fetchVideoMeta(videoId);
+  if (!meta) notFound();
+  const ineligible = checkEligibility(meta);
+  if (ineligible) {
+    return (
+      <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
+        <h1 className="font-serif text-3xl">This video is not eligible</h1>
+        <p className="mt-4 leading-relaxed text-ink-soft">{ineligible}</p>
+        <p className="mt-4 leading-relaxed text-ink-soft">
+          Videos must be public, 45 minutes to 6 hours, with captions.
+        </p>
+      </div>
+    );
+  }
+  let questionsReady = false;
+  const admin = getSupabaseAdmin();
+  if (admin) {
+    const { data: video } = await admin
+      .from("videos")
+      .select("id")
+      .eq("youtube_id", videoId)
+      .single();
+    if (video) {
+      const { count } = await admin
+        .from("questions")
+        .select("id", { count: "exact", head: true })
+        .eq("video_id", video.id);
+      questionsReady = (count ?? 0) >= RULES.questionsPerVideo;
+    }
+  }
+  const video: WatchVideo = {
+    videoId: meta.videoId,
+    title: meta.title,
+    creator: meta.author,
+    durationSeconds: meta.durationSeconds,
+    thumbnail: meta.thumbnail,
+  };
+  return <WatchClient video={video} questionsReady={questionsReady} />;
+}

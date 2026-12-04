@@ -1,0 +1,46 @@
+@import "tailwindcss";
+
+@theme {
+  --color-cream: #faf8f1;
+  --color-cream-dark: #f3efe6;
+  --color-ink: #141414;
+  --color-ink-soft: #3d3a36;
+  --color-muted: #6f6a62;
+  --color-leaf: #166534;
+  --color-leaf-dark: #14532d;
+  --color-leaf-light: #dcfce7;
+  --color-line: #e4ded2;
+  --color-danger: #b91c1c;
+  --color-danger-light: #fef2f2;
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-newsreader), Georgia, serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--color-cream);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+::selection {
+  background: var(--color-leaf);
+  color: #ffffff;
+}
+
+/* Lock the test screen down: no text selection, no copy affordance. */
+.test-locked,
+.test-locked * {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+input,
+textarea {
+  user-select: text;
+  -webkit-user-select: text;
+}

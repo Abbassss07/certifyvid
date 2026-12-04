@@ -1,0 +1,128 @@
+import { NextRequest, NextResponse } from "next/server";
+import { getUserFromRequest } from "@/lib/auth";
+import { fetchTranscript, transcriptToText } from "@/lib/youtube";
+import { generateQuestions, groqApiKey } from "@/lib/groq";
+import { getSupabaseAdmin, missingConfigMessage } from "@/lib/supabase";
+import { RULES } from "@/lib/rules";
+
+export const dynamic = "force-dynamic";
+
+/**
+ * POST /api/generate
+ * Body: { videoId }
+ * Generates 40 questions for a video with Groq and caches them in Supabase.
+ * Questions are generated once per video and reused forever, so generation
+ * cost is paid once. Enforces max 3 new videos per user per day.
+ * Requires a signed-in user and GROQ_API_KEY.
+ */
+export async function POST(req: NextRequest) {
+  const admin = getSupabaseAdmin();
+  if (!admin) {
+    return NextResponse.json({ error: missingConfigMessage() }, { status: 503 });
+  }
+  const apiKey = groqApiKey();
+  if (!apiKey) {
+    return NextResponse.json(
+      { error: "GROQ_API_KEY is not set. Add it to your env to generate questions." },
+      { status: 503 },
+    );
+  }
+  const user = await getUserFromRequest(req);
+  if (!user) {
+    return NextResponse.json({ error: "Sign in with Google to generate a test." }, { status: 401 });
+  }
+  try {
+    const body = (await req.json().catch(() => ({}))) as { videoId?: string };
+    const videoId = body.videoId?.trim();
+    if (!videoId) {
+      return NextResponse.json({ error: "videoId is required." }, { status: 400 });
+    }
+    const { data: video, error: videoError } = await admin
+      .from("videos")
+      .select("id, title, youtube_id")
+      .eq("youtube_id", videoId)
+      .single();
+    if (videoError || !video) {
+      return NextResponse.json(
+        { error: "Check the video first with /api/video before generating questions." },
+        { status: 400 },
+      );
+    }
+    const { count: existingCount } = await admin
+      .from("questions")
+      .select("id", { count: "exact", head: true })
+      .eq("video_id", video.id);
+    if ((existingCount ?? 0) >= RULES.questionsPerVideo) {
+      return NextResponse.json({
+        videoId,
+        generated: 0,
+        cached: true,
+        message: "Questions already exist for this video. They are reused, no new Groq tokens were spent.",
+      });
+    }
+    const dayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+    const { count: newToday } = await admin
+      .from("videos")
+      .select("id", { count: "exact", head: true })
+      .eq("created_by", user.id)
+      .gte("created_at", dayAgo);
+    const alreadyCounted = (existingCount ?? 0) > 0;
+    if (!alreadyCounted && (newToday ?? 0) >= RULES.maxNewVideosPerDay) {
+      return NextResponse.json(
+        { error: `You have reached the limit of ${RULES.maxNewVideosPerDay} new videos per day.` },
+        { status: 429 },
+      );
+    }
+    const transcript = await fetchTranscript(videoId);
+    if (!transcript || transcript.length === 0) {
+      return NextResponse.json(
+        { error: "No captions found for this video, so questions cannot be generated." },
+        { status: 400 },
+      );
+    }
+    const { questions, model } = await generateQuestions(
+      apiKey,
+      video.title,
+      transcriptToText(transcript),
+    );
+    if (questions.length < RULES.questionsPerTest) {
+      return NextResponse.json(
+        { error: `Only ${questions.length} valid questions were generated. Try again.` },
+        { status: 502 },
+      );
+    }
+    await admin.from("videos").update({ created_by: user.id }).eq("id", video.id);
+    const rows = questions.map((q) => ({
+      video_id: video.id,
+      question: q.question,
+      options: q.options,
+      correct_index: q.correctIndex,
+      timestamp_seconds: q.timestampSeconds,
+      explanation: q.explanation,
+    }));
+    const { error: insertError } = await admin.from("questions").insert(rows);
+    if (insertError) {
+      console.error("/api/generate insert", insertError);
+      return NextResponse.json({ error: "Questions were generated but could not be saved." }, { status: 500 });
+    }
+    return NextResponse.json({
+      videoId,
+      generated: rows.length,
+      cached: false,
+      model,
+      message: `Generated ${rows.length} questions with ${model}. They are cached for every future test on this video.`,
+    });
+  } catch (err) {
+    console.error("/api/generate", err);
+    const message = err instanceof Error ? err.message : "Question generation failed.";
+    const isRateLimit = /429|rate limit|quota/i.test(message);
+    return NextResponse.json(
+      {
+        error: isRateLimit
+          ? "Groq daily limit reached. Your request is queued, try again tomorrow or switch models in a later run."
+          : message,
+      },
+      { status: isRateLimit ? 429 : 500 },
+    );
+  }
+}
