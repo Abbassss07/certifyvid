@@ -63,6 +63,8 @@ export default function WatchClient({
   const router = useRouter();
   const playerRef = useRef<YTPlayer | null>(null);
   const maxWatchedRef = useRef(0);
+  const lastSavedServerRef = useRef(-1);
+  const lastSaveAttemptRef = useRef(0);
   const [ready, setReady] = useState(false);
   const [current, setCurrent] = useState(0);
   const [maxWatched, setMaxWatched] = useState(0);
@@ -74,6 +76,39 @@ export default function WatchClient({
   const progress = video.durationSeconds > 0 ? maxWatched / video.durationSeconds : 0;
   const unlocked = progress >= RULES.watchRequired;
 
+  /**
+   * Save the furthest watched point to the signed-in user's account.
+   * Silent on failure or when not signed in: localStorage still holds
+   * the progress, and the next save retries. Never saves a smaller
+   * value than the last one the server confirmed.
+   */
+  const saveToServer = useCallback(
+    async (seconds: number, keepalive = false) => {
+      if (seconds <= lastSavedServerRef.current) return;
+      try {
+        const token = await getAccessToken();
+        if (!token) return;
+        const res = await fetch("/api/watch/progress", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ videoId: video.videoId, maxWatchedSeconds: Math.floor(seconds) }),
+          keepalive,
+        });
+        if (!res.ok) return;
+        const data = (await res.json().catch(() => ({}))) as { maxWatchedSeconds?: number };
+        if (typeof data.maxWatchedSeconds === "number") {
+          lastSavedServerRef.current = data.maxWatchedSeconds;
+        }
+      } catch {
+        // Offline or server error: localStorage still has it, retry later.
+      }
+    },
+    [video.videoId],
+  );
+
   useEffect(() => {
     try {
       const saved = Number(localStorage.getItem(storageKey) ?? 0);
@@ -84,6 +119,32 @@ export default function WatchClient({
     } catch {
       // Private mode, ignore.
     }
+    // Load the account copy too, and keep whichever is further. Silent
+    // when not signed in: localStorage-only behaviour, no error shown.
+    let cancelled = false;
+    (async () => {
+      try {
+        const token = await getAccessToken();
+        if (!token || cancelled) return;
+        const res = await fetch(
+          `/api/watch/progress?videoId=${encodeURIComponent(video.videoId)}`,
+          { headers: { Authorization: `Bearer ${token}` } },
+        );
+        if (!res.ok || cancelled) return;
+        const data = (await res.json().catch(() => ({}))) as { maxWatchedSeconds?: number };
+        const server = Number(data.maxWatchedSeconds) || 0;
+        lastSavedServerRef.current = server;
+        if (server > maxWatchedRef.current) {
+          maxWatchedRef.current = Math.min(server, video.durationSeconds);
+          setMaxWatched(maxWatchedRef.current);
+        }
+      } catch {
+        // Ignore: localStorage progress still applies.
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -136,6 +197,12 @@ export default function WatchClient({
           } catch {
             // Ignore.
           }
+          // Save to the account at most every 10 seconds while watching.
+          const nowMs = Date.now();
+          if (nowMs - lastSaveAttemptRef.current >= 10_000) {
+            lastSaveAttemptRef.current = nowMs;
+            void saveToServer(now);
+          }
         }
         setCurrent(now);
       } catch {
@@ -143,15 +210,27 @@ export default function WatchClient({
       }
     }, 500);
     return () => window.clearInterval(timer);
-  }, [ready, storageKey]);
+  }, [ready, storageKey, saveToServer]);
 
   useEffect(() => {
     const onVisibility = () => {
-      if (document.hidden) playerRef.current?.pauseVideo();
+      if (document.hidden) {
+        playerRef.current?.pauseVideo();
+        // Save the account copy when the tab is hidden, so progress is
+        // not lost if the tab is closed from the background.
+        void saveToServer(maxWatchedRef.current, true);
+      }
+    };
+    const onBeforeUnload = () => {
+      void saveToServer(maxWatchedRef.current, true);
     };
     document.addEventListener("visibilitychange", onVisibility);
-    return () => document.removeEventListener("visibilitychange", onVisibility);
-  }, []);
+    window.addEventListener("beforeunload", onBeforeUnload);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("beforeunload", onBeforeUnload);
+    };
+  }, [saveToServer]);
 
   const startTest = useCallback(async () => {
     setError("");
