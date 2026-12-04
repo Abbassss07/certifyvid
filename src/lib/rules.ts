@@ -46,6 +46,7 @@ export const NAV_SECTIONS = [
   { href: "/#test", label: "Test" },
   { href: "/#rules", label: "Rules" },
   { href: "/#certificate", label: "Certificate" },
+  { href: "/pricing", label: "Pricing" },
   { href: "/profile", label: "Profile" },
 ] as const;
 

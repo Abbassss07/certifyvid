@@ -164,6 +164,21 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      <section id="pricing" className="scroll-mt-24 border-t border-line">
+        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+          <h2 className="font-serif text-3xl sm:text-4xl">Pay only for the certificate.</h2>
+          <p className="mt-4 max-w-2xl leading-relaxed text-ink-soft">
+            Watching and taking the test is free. Claim one certificate for ₹99, get unlimited certificates for ₹300 a month, or pay ₹1,999 once for lifetime access. Payments are not live yet.
+          </p>
+          <Link
+            href="/pricing"
+            className="mt-8 inline-block rounded-full bg-leaf px-6 py-3 font-medium text-white hover:bg-leaf-dark"
+          >
+            See pricing
+          </Link>
+        </div>
+      </section>
     </div>
   );
 }

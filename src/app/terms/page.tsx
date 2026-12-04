@@ -49,7 +49,10 @@ export default function TermsPage() {
 
       <h2 className="mt-10 font-serif text-2xl">Pricing</h2>
       <p className="mt-3 leading-relaxed text-ink-soft">
-        CertifyVid is currently free to use. We may introduce paid certificates or plans later, and these terms will be updated before any charge applies. No payment is taken right now, so there is nothing to refund yet. Limits on free third party services may restrict how many new videos can be processed in a day.
+        Watching a video and taking the test is free. You pay only to claim a certificate, or to get unlimited certificates. The prices are ₹99 per certificate, ₹300 per month for unlimited certificates with cancellation anytime, and ₹1,999 one time for lifetime access with unlimited certificates forever. See the pricing page for the full details.
+      </p>
+      <p className="mt-3 leading-relaxed text-ink-soft">
+        Payments are not live yet. No payment is taken right now, so there is nothing to refund yet. Limits on free third party services may restrict how many new videos can be processed in a day.
       </p>
 
       <h2 className="mt-10 font-serif text-2xl">Changes and availability</h2>
