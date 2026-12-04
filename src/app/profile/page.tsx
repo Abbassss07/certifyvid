@@ -13,12 +13,33 @@ interface Cert {
   issued_at: string;
 }
 
+interface InProgress {
+  max_watched_seconds: number;
+  updated_at: string;
+  videos: {
+    youtube_id: string;
+    title: string;
+    creator: string;
+    duration_seconds: number;
+  } | null;
+}
+
+function formatClock(total: number): string {
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = Math.floor(total % 60);
+  return h > 0
+    ? `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`
+    : `${m}:${String(s).padStart(2, "0")}`;
+}
+
 export default function ProfilePage() {
   const [loading, setLoading] = useState(() => getSupabaseBrowser() !== null);
   const [configured] = useState(() => getSupabaseBrowser() !== null);
   const [email, setEmail] = useState<string | null>(null);
   const [name, setName] = useState<string | null>(null);
   const [certs, setCerts] = useState<Cert[]>([]);
+  const [inProgress, setInProgress] = useState<InProgress[]>([]);
   const [testsTaken, setTestsTaken] = useState(0);
   const [error, setError] = useState("");
 
@@ -49,6 +70,18 @@ export default function ProfilePage() {
       } else {
         setCerts((certData ?? []) as Cert[]);
       }
+      // Videos started but not yet certified. Account-saved progress only;
+      // progress saved only in this browser while signed out does not show here.
+      const certifiedTitles = new Set(((certData ?? []) as Cert[]).map((c) => c.video_title));
+      const { data: progData } = await client
+        .from("watch_progress")
+        .select("max_watched_seconds, updated_at, videos(youtube_id, title, creator, duration_seconds)")
+        .eq("user_id", session.user.id)
+        .order("updated_at", { ascending: false });
+      const rows = ((progData ?? []) as unknown as InProgress[]).filter(
+        (row) => row.videos && row.max_watched_seconds > 0 && !certifiedTitles.has(row.videos.title),
+      );
+      setInProgress(rows);
       const { count } = await client
         .from("attempts")
         .select("id", { count: "exact", head: true })
@@ -125,6 +158,62 @@ export default function ProfilePage() {
           <p className="mt-1 text-sm text-muted">Each certificate is verifiable by anyone.</p>
         </div>
       </div>
+
+      <h2 className="mt-12 font-serif text-3xl">Continue watching</h2>
+      {inProgress.length === 0 ? (
+        <p className="mt-4 leading-relaxed text-ink-soft">
+          No videos in progress. Paste a YouTube link on the home page to start one.
+        </p>
+      ) : (
+        <ul className="mt-6 space-y-4">
+          {inProgress.map((row) => {
+            const video = row.videos!;
+            const total = video.duration_seconds > 0 ? video.duration_seconds : 0;
+            const pct = total > 0 ? Math.min(100, Math.floor((row.max_watched_seconds / total) * 100)) : 0;
+            const ready = pct >= 80;
+            return (
+              <li
+                key={video.youtube_id}
+                className="flex flex-col gap-4 rounded-2xl border border-line bg-white p-5 sm:flex-row sm:items-center"
+              >
+                <img
+                  src={`https://i.ytimg.com/vi/${video.youtube_id}/hqdefault.jpg`}
+                  alt=""
+                  width={160}
+                  height={90}
+                  loading="lazy"
+                  className="h-auto w-full rounded-xl object-cover sm:w-40"
+                />
+                <div className="min-w-0 flex-1">
+                  <p className="font-semibold">{video.title}</p>
+                  <p className="text-sm text-muted">
+                    by {video.creator} · Watched {formatClock(row.max_watched_seconds)} of {formatClock(total)}
+                  </p>
+                  <div
+                    className="mt-3 h-2 overflow-hidden rounded-full bg-cream-dark"
+                    role="progressbar"
+                    aria-valuenow={pct}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-label="Watch progress"
+                  >
+                    <div className="h-full rounded-full bg-leaf" style={{ width: `${pct}%` }} />
+                  </div>
+                  <p className="mt-2 font-mono text-sm text-leaf">
+                    {ready ? "Ready for the test" : `${pct}% watched`}
+                  </p>
+                </div>
+                <Link
+                  href={`/watch/${video.youtube_id}`}
+                  className="shrink-0 rounded-full bg-leaf px-5 py-2 text-center text-sm font-medium text-white hover:bg-leaf-dark"
+                >
+                  Continue watching
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      )}
 
       <h2 className="mt-12 font-serif text-3xl">My certificates</h2>
       {error && (
