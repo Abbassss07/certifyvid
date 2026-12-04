@@ -203,9 +203,80 @@ export function checkEligibility(meta: VideoMeta): string | null {
   return null;
 }
 
+type SupadataSegment = {
+  text?: string;
+  offset?: number;
+  duration?: number;
+  lang?: string;
+};
+
+type SupadataResponse = {
+  content?: SupadataSegment[];
+  jobId?: string;
+};
+
+function normalizeSupadataSegments(
+  content: SupadataSegment[] | undefined,
+): TranscriptSegment[] | null {
+  if (!Array.isArray(content) || content.length === 0) return null;
+  const segments = content
+    .map((s) => ({
+      text: (s.text ?? "").replace(/\s+/g, " ").trim(),
+      offset: Math.floor((s.offset ?? 0) / 1000),
+      duration: Math.floor((s.duration ?? 0) / 1000),
+    }))
+    .filter((s) => s.text.length > 0);
+  return segments.length > 0 ? segments : null;
+}
+
+/**
+ * Hosted transcript source (Supadata). YouTube blocks caption requests
+ * from Vercel/AWS datacenter IPs, so the local youtube-transcript
+ * library works in dev but returns nothing in production. Supadata
+ * fetches the captions on its own network and returns them over HTTPS.
+ * Uses mode=native only: native captions cost 1 credit per transcript
+ * on the free plan (100/month). The auto/generate fallback would
+ * transcribe audio with AI at 2 credits per minute and burn the free
+ * allowance on one long video, so it is never used here.
+ * Returns null when the key is missing or Supadata fails, so the
+ * caller can fall back to the local library.
+ */
+async function fetchTranscriptFromSupadata(
+  videoId: string,
+): Promise<TranscriptSegment[] | null> {
+  const key = process.env.SUPADATA_API_KEY?.trim();
+  if (!key) return null;
+  const watchUrl = `https://www.youtube.com/watch?v=${videoId}`;
+  const headers = { "x-api-key": key };
+  try {
+    let res = await fetch(
+      `https://api.supadata.ai/v1/transcript?url=${encodeURIComponent(watchUrl)}&lang=en&mode=native`,
+      { headers, cache: "no-store" },
+    );
+    if (!res.ok) return null;
+    let data = (await res.json()) as SupadataResponse;
+    // Long videos may be processed async: poll the job until content
+    // arrives. At most 10 polls, 2 seconds apart.
+    for (let i = 0; i < 10 && data.jobId && !data.content; i++) {
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+      res = await fetch(
+        `https://api.supadata.ai/v1/transcript/${data.jobId}`,
+        { headers, cache: "no-store" },
+      );
+      if (!res.ok) return null;
+      data = (await res.json()) as SupadataResponse;
+    }
+    return normalizeSupadataSegments(data.content);
+  } catch {
+    return null;
+  }
+}
+
 export async function fetchTranscript(
   videoId: string,
 ): Promise<TranscriptSegment[] | null> {
+  const fromSupadata = await fetchTranscriptFromSupadata(videoId);
+  if (fromSupadata) return fromSupadata;
   try {
     const raw = await YoutubeTranscript.fetchTranscript(videoId);
     if (!raw || raw.length === 0) return null;
