@@ -14,14 +14,6 @@ export default function Footer() {
           <Link href="/#rules" className="hover:text-ink">Rules</Link>
           <Link href="/verify" className="hover:text-ink">Verify a cert</Link>
           <Link href="/profile" className="hover:text-ink">Profile</Link>
-          <a
-            href="https://github.com/Abbassss07/certifyvid"
-            target="_blank"
-            rel="noreferrer"
-            className="hover:text-ink"
-          >
-            GitHub
-          </a>
         </nav>
       </div>
     </footer>
