@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getUserFromRequest } from "@/lib/auth";
 import { getSupabaseAdmin, missingConfigMessage } from "@/lib/supabase";
 import { publicQuestion, type QuestionRow } from "@/lib/types";
+import { hasWatchedEnough, WATCH_GATE_ERROR } from "@/lib/watch-gate";
 import { RULES } from "@/lib/rules";
 
 export const dynamic = "force-dynamic";
@@ -30,7 +31,7 @@ export async function POST(req: NextRequest) {
     }
     const { data: video } = await admin
       .from("videos")
-      .select("id, title")
+      .select("id, title, duration_seconds")
       .eq("youtube_id", videoId)
       .single();
     if (!video) {
@@ -38,6 +39,14 @@ export async function POST(req: NextRequest) {
         { error: "Check the video and generate its questions first." },
         { status: 400 },
       );
+    }
+    // Server-side watch gate: the client unlock button is not
+    // enforcement. A test must not start until the account's saved
+    // watch progress reaches 80% of the video.
+    if (
+      !(await hasWatchedEnough(admin, user.id, video.id, video.duration_seconds))
+    ) {
+      return NextResponse.json({ error: WATCH_GATE_ERROR }, { status: 403 });
     }
     const { data: questions } = await admin
       .from("questions")

@@ -3,6 +3,7 @@ import { getUserFromRequest } from "@/lib/auth";
 import { fetchTranscript, transcriptToText } from "@/lib/youtube";
 import { generateQuestions, groqApiKey } from "@/lib/groq";
 import { getSupabaseAdmin, missingConfigMessage } from "@/lib/supabase";
+import { hasWatchedEnough } from "@/lib/watch-gate";
 import { RULES } from "@/lib/rules";
 
 export const dynamic = "force-dynamic";
@@ -39,7 +40,7 @@ export async function POST(req: NextRequest) {
     }
     const { data: video, error: videoError } = await admin
       .from("videos")
-      .select("id, title, youtube_id")
+      .select("id, title, youtube_id, duration_seconds")
       .eq("youtube_id", videoId)
       .single();
     if (videoError || !video) {
@@ -59,6 +60,18 @@ export async function POST(req: NextRequest) {
         cached: true,
         message: "Questions already exist for this video. They are reused, no new Groq tokens were spent.",
       });
+    }
+    // Server-side watch gate, only when questions still need to be
+    // generated: a cached video costs nothing, but generation spends
+    // Groq tokens, so it must not run until the user has watched 80%.
+    if (
+      (existingCount ?? 0) < RULES.questionsPerVideo &&
+      !(await hasWatchedEnough(admin, user.id, video.id, video.duration_seconds))
+    ) {
+      return NextResponse.json(
+        { error: "Watch at least 80% of this video before generating questions." },
+        { status: 403 },
+      );
     }
     const dayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
     const { count: newToday } = await admin

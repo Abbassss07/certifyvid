@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getUserFromRequest } from "@/lib/auth";
 import { getSupabaseAdmin, missingConfigMessage } from "@/lib/supabase";
 import { fetchVideoMeta, checkEligibility } from "@/lib/youtube";
+import { RULES } from "@/lib/rules";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 export const dynamic = "force-dynamic";
@@ -45,6 +46,13 @@ async function resolveVideo(
     .single();
   return created ?? null;
 }
+
+/**
+ * Tolerance, in seconds, added to the rate bound below. It covers
+ * network delay and the save fired when a tab is hidden or closed,
+ * so a legitimate save is never rejected for being a few seconds late.
+ */
+const PROGRESS_TOLERANCE_SECONDS = 30;
 
 /**
  * GET /api/watch/progress?videoId=...
@@ -115,11 +123,30 @@ export async function POST(req: NextRequest) {
     const clamped = Math.max(0, Math.min(wanted, video.duration_seconds));
     const { data: existing } = await admin
       .from("watch_progress")
-      .select("max_watched_seconds")
+      .select("max_watched_seconds, updated_at")
       .eq("user_id", user.id)
       .eq("video_id", video.id)
       .single();
-    const stored = Math.max(existing?.max_watched_seconds ?? 0, clamped);
+    const previous = existing?.max_watched_seconds ?? 0;
+    // Rate bound (security fix, 2026-12-04): once a row exists, the
+    // furthest point can only advance as fast as real playback, at
+    // most 2x the wall-clock time since the last save plus tolerance.
+    // A single request can no longer jump from 0 to 100%. A first
+    // save has no previous timestamp to bound against, so it sets the
+    // baseline; this also preserves restoring progress the browser
+    // saved locally before the user signed in.
+    let allowed = clamped;
+    if (existing) {
+      const lastSave = Date.parse(existing.updated_at ?? "");
+      const elapsed = Number.isFinite(lastSave)
+        ? Math.max(0, (Date.now() - lastSave) / 1000)
+        : 0;
+      allowed = Math.min(
+        clamped,
+        previous + elapsed * RULES.maxPlaybackRate + PROGRESS_TOLERANCE_SECONDS,
+      );
+    }
+    const stored = Math.max(previous, allowed);
     if (stored === (existing?.max_watched_seconds ?? 0) && existing) {
       return NextResponse.json({ videoId, maxWatchedSeconds: stored });
     }

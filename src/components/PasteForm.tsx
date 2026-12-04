@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { extractVideoId } from "@/lib/youtube";
+import { getAccessToken } from "@/lib/supabase-client";
 
 export default function PasteForm() {
   const router = useRouter();
@@ -20,9 +21,15 @@ export default function PasteForm() {
     }
     setLoading(true);
     try {
+      // /api/video requires a signed-in user, so the video check
+      // cannot be used anonymously to burn transcript credits.
+      const token = await getAccessToken();
       const res = await fetch("/api/video", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
         body: JSON.stringify({ videoId }),
       });
       const data = await res.json().catch(() => ({}));
