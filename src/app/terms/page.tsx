@@ -47,9 +47,9 @@ export default function TermsPage() {
         Only submit videos you have the right to learn from. Videos on YouTube belong to their creators and to YouTube. CertifyVid is not affiliated with YouTube or Google, and nothing on this site suggests that it is.
       </p>
 
-      <h2 className="mt-10 font-serif text-2xl">Free service</h2>
+      <h2 className="mt-10 font-serif text-2xl">Pricing</h2>
       <p className="mt-3 leading-relaxed text-ink-soft">
-        CertifyVid is free to use. We take no payment, so there is nothing to refund. Limits on free third party services may restrict how many new videos can be processed in a day.
+        CertifyVid is currently free to use. We may introduce paid certificates or plans later, and these terms will be updated before any charge applies. No payment is taken right now, so there is nothing to refund yet. Limits on free third party services may restrict how many new videos can be processed in a day.
       </p>
 
       <h2 className="mt-10 font-serif text-2xl">Changes and availability</h2>
