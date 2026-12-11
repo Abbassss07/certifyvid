@@ -3,6 +3,7 @@ import { extractVideoId, fetchVideoMeta, checkEligibility, fetchTranscript } fro
 import { getUserFromRequest } from "@/lib/auth";
 import { getSupabaseAdmin, missingConfigMessage } from "@/lib/supabase";
 import { RULES } from "@/lib/rules";
+import { VIDEO_ID_PATTERN } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
@@ -34,8 +35,9 @@ export async function POST(req: NextRequest) {
       videoId?: string;
       url?: string;
     };
-    const videoId = body.videoId ?? (body.url ? extractVideoId(body.url) : null);
-    if (!videoId) {
+    const videoId =
+      body.videoId?.trim() ?? (body.url ? extractVideoId(body.url) : null);
+    if (!videoId || !VIDEO_ID_PATTERN.test(videoId)) {
       return NextResponse.json(
         { error: "Paste a valid YouTube link." },
         { status: 400 },
@@ -56,12 +58,31 @@ export async function POST(req: NextRequest) {
     // spending another Supadata credit on every check.
     const { data: existingVideo } = await admin
       .from("videos")
-      .select("id, transcript_status")
+      .select("id, transcript_status, created_by")
       .eq("youtube_id", videoId)
       .single();
     const transcriptCached =
       existingVideo?.transcript_status === "available";
     if (!transcriptCached) {
+      // Protect the shared monthly transcript allowance: one account
+      // may trigger at most maxNewVideosPerDay new transcript fetches
+      // per day. Cached videos are always free to re-check.
+      if (existingVideo?.created_by !== user.id) {
+        const dayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+        const { count: newToday } = await admin
+          .from("videos")
+          .select("id", { count: "exact", head: true })
+          .eq("created_by", user.id)
+          .gte("created_at", dayAgo);
+        if ((newToday ?? 0) >= RULES.maxNewVideosPerDay) {
+          return NextResponse.json(
+            {
+              error: `You have reached the limit of ${RULES.maxNewVideosPerDay} new videos per day. Videos already checked by anyone can still be re-checked for free.`,
+            },
+            { status: 429 },
+          );
+        }
+      }
       const transcript = await fetchTranscript(videoId);
       if (!transcript || transcript.length === 0) {
         return NextResponse.json(
@@ -75,20 +96,26 @@ export async function POST(req: NextRequest) {
     }
 
     let questionsReady = false;
-    const { data: video } = await admin
-      .from("videos")
-      .upsert(
-        {
-          youtube_id: videoId,
-          title: meta.title,
-          creator: meta.author,
-          duration_seconds: meta.durationSeconds,
-          transcript_status: "available",
-        },
-        { onConflict: "youtube_id" },
-      )
-      .select("id")
-      .single();
+    // created_by is stamped only on first insert, never overwritten,
+    // so the per-user new-video cap cannot be reset by another user.
+    const videoFields = {
+      title: meta.title,
+      creator: meta.author,
+      duration_seconds: meta.durationSeconds,
+      transcript_status: "available",
+    };
+    const { data: video } = existingVideo
+      ? await admin
+          .from("videos")
+          .update(videoFields)
+          .eq("id", existingVideo.id)
+          .select("id")
+          .single()
+      : await admin
+          .from("videos")
+          .insert({ youtube_id: videoId, created_by: user.id, ...videoFields })
+          .select("id")
+          .single();
     if (video) {
       const { count } = await admin
         .from("questions")
@@ -106,8 +133,6 @@ export async function POST(req: NextRequest) {
         thumbnail: meta.thumbnail,
       },
       questionsReady,
-      supabaseConfigured: Boolean(admin),
-      note: admin ? undefined : missingConfigMessage(),
     });
   } catch (err) {
     console.error("/api/video", err);

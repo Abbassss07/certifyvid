@@ -52,10 +52,16 @@ export interface CertificateRow {
 
 export function makeVerifyId(): string {
   const alphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
-  const pick = (n: number) =>
-    Array.from({ length: n }, () => alphabet[Math.floor(Math.random() * alphabet.length)]).join("");
-  return `CV-${pick(4)}-${pick(2)}`;
+  const bytes = new Uint8Array(6);
+  globalThis.crypto.getRandomValues(bytes);
+  const pick = (start: number, n: number) =>
+    Array.from(bytes.slice(start, start + n), (b) => alphabet[b % alphabet.length]).join("");
+  return `CV-${pick(0, 4)}-${pick(4, 2)}`;
 }
+
+export const VERIFY_ID_PATTERN = /^CV-[A-Z0-9]{4}-[A-Z0-9]{2}$/;
+
+export const VIDEO_ID_PATTERN = /^[A-Za-z0-9_-]{11}$/;
 
 export async function qrDataUrl(text: string): Promise<string> {
   try {
@@ -69,12 +75,8 @@ export function publicQuestion(q: QuestionRow): {
   id: string;
   question: string;
   options: string[];
-  timestamp_seconds: number;
 } {
-  return {
-    id: q.id,
-    question: q.question,
-    options: q.options,
-    timestamp_seconds: q.timestamp_seconds,
-  };
+  // Deliberately no timestamp: it would point a second device straight
+  // at the segment that contains the answer.
+  return { id: q.id, question: q.question, options: q.options };
 }

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getUserFromRequest } from "@/lib/auth";
 import { getSupabaseAdmin, missingConfigMessage } from "@/lib/supabase";
-import { publicQuestion, type QuestionRow } from "@/lib/types";
+import { publicQuestion, VIDEO_ID_PATTERN, type QuestionRow } from "@/lib/types";
 import { hasWatchedEnough, WATCH_GATE_ERROR } from "@/lib/watch-gate";
 import { RULES } from "@/lib/rules";
 
@@ -26,8 +26,8 @@ export async function POST(req: NextRequest) {
   try {
     const body = (await req.json().catch(() => ({}))) as { videoId?: string };
     const videoId = body.videoId?.trim();
-    if (!videoId) {
-      return NextResponse.json({ error: "videoId is required." }, { status: 400 });
+    if (!videoId || !VIDEO_ID_PATTERN.test(videoId)) {
+      return NextResponse.json({ error: "A valid videoId is required." }, { status: 400 });
     }
     const { data: video } = await admin
       .from("videos")
@@ -50,10 +50,10 @@ export async function POST(req: NextRequest) {
     }
     const { data: questions } = await admin
       .from("questions")
-      .select("id, question, options, timestamp_seconds")
+      .select("id, question, options")
       .eq("video_id", video.id);
     const pool = (questions ?? []) as QuestionRow[];
-    if (pool.length < RULES.questionsPerTest) {
+    if (pool.length < RULES.questionsPerVideo) {
       return NextResponse.json(
         { error: "Questions are not ready for this video yet." },
         { status: 400 },

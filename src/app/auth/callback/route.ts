@@ -9,7 +9,11 @@ export async function GET(req: NextRequest) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   const code = req.nextUrl.searchParams.get("code");
-  const next = req.nextUrl.searchParams.get("next") ?? "/profile";
+  const requestedNext = req.nextUrl.searchParams.get("next") ?? "/profile";
+  const next =
+    requestedNext.startsWith("/") && !requestedNext.startsWith("//")
+      ? requestedNext
+      : "/profile";
   if (!url || !anon || !code) {
     return NextResponse.redirect(new URL("/?auth=setup-needed", req.url));
   }

@@ -29,7 +29,7 @@ export async function POST(req: NextRequest) {
       answerIndex?: number;
     };
     const { attemptId, questionId, answerIndex } = body;
-    if (!attemptId || !questionId || typeof answerIndex !== "number") {
+    if (!attemptId || !questionId || typeof answerIndex !== "number" || !Number.isInteger(answerIndex)) {
       return NextResponse.json({ error: "attemptId, questionId and answerIndex are required." }, { status: 400 });
     }
     const { data: attempt } = await admin
@@ -69,7 +69,7 @@ export async function POST(req: NextRequest) {
     }
     const { data: nextQuestions } = await admin
       .from("questions")
-      .select("id, question, options, timestamp_seconds")
+      .select("id, question, options")
       .in("id", [questionIds[nextIndex]]);
     const next = (nextQuestions ?? [])[0] as QuestionRow | undefined;
     if (!next) {

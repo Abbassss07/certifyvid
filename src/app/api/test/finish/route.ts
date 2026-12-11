@@ -31,6 +31,9 @@ export async function POST(req: NextRequest) {
     };
     const { attemptId } = body;
     const reason = body.reason ?? "completed";
+    if (!["completed", "instant_fail", "abandoned"].includes(reason)) {
+      return NextResponse.json({ error: "Unknown finish reason." }, { status: 400 });
+    }
     if (!attemptId) {
       return NextResponse.json({ error: "attemptId is required." }, { status: 400 });
     }
@@ -65,7 +68,8 @@ export async function POST(req: NextRequest) {
       if (answers[id] !== undefined && answers[id] === correctById.get(id)) score++;
     }
     const failedByRule = reason === "instant_fail" || reason === "abandoned";
-    const passed = !failedByRule && score >= RULES.passScore;
+    const answeredAll = questionIds.every((id) => answers[id] !== undefined);
+    const passed = !failedByRule && answeredAll && score >= RULES.passScore;
     const status = passed ? "passed" : "failed";
     const now = new Date().toISOString();
     await admin

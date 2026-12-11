@@ -100,7 +100,7 @@ async function fetchVideoMetaFromDataApi(videoId: string): Promise<VideoMeta | n
   const key = process.env.YOUTUBE_API_KEY?.trim();
   if (!key) return null;
   try {
-    const url = `https://www.googleapis.com/youtube/v3/videos?part=snippet,contentDetails,status&id=${videoId}&key=${key}`;
+    const url = `https://www.googleapis.com/youtube/v3/videos?part=snippet,contentDetails,status&id=${encodeURIComponent(videoId)}&key=${encodeURIComponent(key)}`;
     const res = await fetch(url, { cache: "no-store" });
     if (!res.ok) return null;
     const data = (await res.json()) as {
@@ -132,7 +132,7 @@ async function fetchVideoMetaFromDataApi(videoId: string): Promise<VideoMeta | n
 export async function fetchVideoMeta(videoId: string): Promise<VideoMeta | null> {
   const fromApi = await fetchVideoMetaFromDataApi(videoId);
   if (fromApi) return fromApi;
-  const watchUrl = `https://www.youtube.com/watch?v=${videoId}`;
+  const watchUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`;
   try {
     const res = await fetch(watchUrl, {
       headers: {
@@ -192,7 +192,7 @@ export async function fetchVideoMeta(videoId: string): Promise<VideoMeta | null>
 export function checkEligibility(meta: VideoMeta): string | null {
   if (meta.isLive) return "Live streams are not eligible. Use a recorded video.";
   if (!meta.durationSeconds) {
-    return "Could not read this video length. YouTube sometimes blocks the no-key lookup, so add YOUTUBE_API_KEY in your env for reliable checks, or try a different video.";
+    return "Could not read this video length. Check the link and try again, or try a different video.";
   }
   if (meta.durationSeconds < RULES.minVideoSeconds) {
     return `This video is too short. Videos must be at least 45 minutes long.`;
@@ -246,7 +246,7 @@ async function fetchTranscriptFromSupadata(
 ): Promise<TranscriptSegment[] | null> {
   const key = process.env.SUPADATA_API_KEY?.trim();
   if (!key) return null;
-  const watchUrl = `https://www.youtube.com/watch?v=${videoId}`;
+  const watchUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`;
   const headers = { "x-api-key": key };
   try {
     let res = await fetch(
@@ -291,5 +291,5 @@ export async function fetchTranscript(
 }
 
 export function transcriptToText(segments: TranscriptSegment[]): string {
-  return segments.map((s) => s.text).join(" ");
+  return segments.map((s) => `[${s.offset}] ${s.text}`).join(" ");
 }

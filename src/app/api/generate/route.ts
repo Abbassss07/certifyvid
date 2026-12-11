@@ -5,6 +5,7 @@ import { generateQuestions, groqApiKey } from "@/lib/groq";
 import { getSupabaseAdmin, missingConfigMessage } from "@/lib/supabase";
 import { hasWatchedEnough } from "@/lib/watch-gate";
 import { RULES } from "@/lib/rules";
+import { VIDEO_ID_PATTERN } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
@@ -24,7 +25,7 @@ export async function POST(req: NextRequest) {
   const apiKey = groqApiKey();
   if (!apiKey) {
     return NextResponse.json(
-      { error: "GROQ_API_KEY is not set. Add it to your env to generate questions." },
+      { error: "Question generation is temporarily unavailable. Please try again later." },
       { status: 503 },
     );
   }
@@ -35,8 +36,8 @@ export async function POST(req: NextRequest) {
   try {
     const body = (await req.json().catch(() => ({}))) as { videoId?: string };
     const videoId = body.videoId?.trim();
-    if (!videoId) {
-      return NextResponse.json({ error: "videoId is required." }, { status: 400 });
+    if (!videoId || !VIDEO_ID_PATTERN.test(videoId)) {
+      return NextResponse.json({ error: "A valid videoId is required." }, { status: 400 });
     }
     const { data: video, error: videoError } = await admin
       .from("videos")
@@ -93,19 +94,33 @@ export async function POST(req: NextRequest) {
         { status: 400 },
       );
     }
+    // Top up a partial pool instead of stacking a second full batch
+    // on top of it, and never duplicate a question already stored.
+    const needed = RULES.questionsPerVideo - (existingCount ?? 0);
+    const { data: existingQuestions } = await admin
+      .from("questions")
+      .select("question")
+      .eq("video_id", video.id);
+    const existingTexts = new Set(
+      (existingQuestions ?? []).map((q) => q.question as string),
+    );
     const { questions, model } = await generateQuestions(
       apiKey,
       video.title,
       transcriptToText(transcript),
+      needed,
+      video.duration_seconds,
     );
-    if (questions.length < RULES.questionsPerTest) {
+    const fresh = questions.filter((q) => !existingTexts.has(q.question));
+    if ((existingCount ?? 0) + fresh.length < RULES.questionsPerVideo) {
       return NextResponse.json(
-        { error: `Only ${questions.length} valid questions were generated. Try again.` },
+        {
+          error: `Only ${(existingCount ?? 0) + fresh.length} valid questions are ready for this video. Try again.`,
+        },
         { status: 502 },
       );
     }
-    await admin.from("videos").update({ created_by: user.id }).eq("id", video.id);
-    const rows = questions.map((q) => ({
+    const rows = fresh.map((q) => ({
       video_id: video.id,
       question: q.question,
       options: q.options,
@@ -132,8 +147,8 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(
       {
         error: isRateLimit
-          ? "Groq daily limit reached. Your request is queued, try again tomorrow or switch models in a later run."
-          : message,
+          ? "The daily question generation limit has been reached. Please try again tomorrow."
+          : "Question generation failed. Please try again.",
       },
       { status: isRateLimit ? 429 : 500 },
     );

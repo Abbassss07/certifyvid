@@ -29,5 +29,5 @@ export function getSupabaseAnon(): SupabaseClient | null {
 }
 
 export function missingConfigMessage(): string {
-  return "Supabase is not configured yet. Add NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY to your env, then run the SQL in supabase/migrations/001_init.sql.";
+  return "This service is temporarily unavailable. Please try again later.";
 }

@@ -3,6 +3,7 @@ import { getUserFromRequest } from "@/lib/auth";
 import { getSupabaseAdmin, missingConfigMessage } from "@/lib/supabase";
 import { fetchVideoMeta, checkEligibility } from "@/lib/youtube";
 import { RULES } from "@/lib/rules";
+import { VIDEO_ID_PATTERN } from "@/lib/types";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 export const dynamic = "force-dynamic";
@@ -69,8 +70,8 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "Sign in to load watch progress." }, { status: 401 });
   }
   const videoId = req.nextUrl.searchParams.get("videoId")?.trim() ?? "";
-  if (!videoId) {
-    return NextResponse.json({ error: "videoId is required." }, { status: 400 });
+  if (!VIDEO_ID_PATTERN.test(videoId)) {
+    return NextResponse.json({ error: "A valid videoId is required." }, { status: 400 });
   }
   const video = await resolveVideo(admin, videoId);
   if (!video) {
@@ -109,8 +110,8 @@ export async function POST(req: NextRequest) {
       maxWatchedSeconds?: number;
     };
     const videoId = body.videoId?.trim() ?? "";
-    if (!videoId) {
-      return NextResponse.json({ error: "videoId is required." }, { status: 400 });
+    if (!VIDEO_ID_PATTERN.test(videoId)) {
+      return NextResponse.json({ error: "A valid videoId is required." }, { status: 400 });
     }
     const video = await resolveVideo(admin, videoId);
     if (!video) {
@@ -132,10 +133,12 @@ export async function POST(req: NextRequest) {
     // furthest point can only advance as fast as real playback, at
     // most 2x the wall-clock time since the last save plus tolerance.
     // A single request can no longer jump from 0 to 100%. A first
-    // save has no previous timestamp to bound against, so it sets the
-    // baseline; this also preserves restoring progress the browser
-    // saved locally before the user signed in.
-    let allowed = clamped;
+    // save is capped at 3 minutes: legitimate signed-in saves arrive
+    // every 10 seconds, so the first one is small. The trade-off is
+    // that progress watched while signed out beyond 3 minutes is not
+    // restored on sign-in; closing that properly needs server-issued
+    // watch heartbeats.
+    let allowed = existing ? clamped : Math.min(clamped, 180);
     if (existing) {
       const lastSave = Date.parse(existing.updated_at ?? "");
       const elapsed = Number.isFinite(lastSave)
