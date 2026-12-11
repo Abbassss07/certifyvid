@@ -13,7 +13,7 @@ const STEPS = [
   {
     n: "1",
     title: "Paste a link",
-    text: "Any public YouTube video, 45 minutes to 6 hours, with captions. Teaching videos only, no music, vlogs, Shorts, or entertainment.",
+    text: "Any public YouTube video, 45 minutes to 6 hours, with captions. Made for teaching videos, not music, vlogs, Shorts, or entertainment.",
   },
   {
     n: "2",

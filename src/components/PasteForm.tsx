@@ -70,11 +70,11 @@ export default function PasteForm() {
           disabled={loading}
           className="rounded-full bg-leaf px-7 py-3 text-base font-medium text-white hover:bg-leaf-dark disabled:opacity-60"
         >
-          {loading ? "Checking video..." : "Generate test"}
+          {loading ? "Checking video..." : "Check video"}
         </button>
       </div>
       <p className="mt-3 text-sm text-muted">
-        45 minutes to 6 hours only. The video must have captions, and you must watch 80 percent of it first.
+        Sign in with Google to start. 45 minutes to 6 hours only. The video must have captions, and you must watch 80 percent of it first.
       </p>
       {error && (
         <p role="alert" className="mt-3 rounded-xl bg-danger-light px-4 py-3 text-sm text-danger">

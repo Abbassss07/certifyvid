@@ -9,7 +9,6 @@ interface TestQuestion {
   id: string;
   question: string;
   options: string[];
-  timestamp_seconds: number;
 }
 
 type Phase = "check" | "ready" | "testing" | "failed" | "done";
@@ -291,10 +290,11 @@ export default function TestClient({
     setPhase("testing");
   }
 
+  const shownIndex = isDemo ? demoIndex : index;
   const demoQuestion = isDemo ? DEMO_QUESTIONS[demoIndex] : null;
   const shownQuestion: TestQuestion | null = isDemo
     ? demoQuestion
-      ? { id: demoQuestion.id, question: demoQuestion.question, options: demoQuestion.options, timestamp_seconds: 0 }
+      ? { id: demoQuestion.id, question: demoQuestion.question, options: demoQuestion.options }
       : null
     : question;
 
@@ -315,12 +315,12 @@ export default function TestClient({
         </h1>
         <p className="mt-4 leading-relaxed text-ink-soft">
           {isDemo
-            ? "This demo uses 5 sample questions with the real 25 second timer and instant fail rules. It issues no certificate."
+            ? "This demo uses 5 sample questions with the real 25 second timer. Switching tabs ends the demo. It issues no certificate and uses no attempt."
             : "This is a timed, fullscreen test. Read the rules once, because there is no pause and no second chance inside a test."}
         </p>
         <ul className="mt-8 space-y-3 rounded-2xl border border-line bg-white p-6 text-left">
-          <li>20 questions, 25 seconds each, one at a time, no going back.</li>
-          <li>75 percent to pass, 15 out of 20. No negative marking.</li>
+          <li>{isDemo ? "5 sample questions" : "20 questions"}, 25 seconds each, one at a time, no going back.</li>
+          {!isDemo && <li>75 percent to pass, 15 out of 20. No negative marking.</li>}
           <li>Fullscreen is required. Switching tabs, minimising, leaving fullscreen, or opening developer tools is an instant fail.</li>
           <li>Copy, right-click, and text selection are disabled during the test.</li>
           <li>Refreshing or closing the page uses your attempt and counts as a fail. There is no resume.</li>
@@ -365,7 +365,9 @@ export default function TestClient({
         <h1 className="font-serif text-4xl text-danger">Test failed</h1>
         <p className="mx-auto mt-4 max-w-xl leading-relaxed text-ink-soft">{failReason}</p>
         <p className="mt-4 text-ink-soft">
-          This attempt is used. You can try this video again after 24 hours.
+          {isDemo
+            ? "That was the demo, so nothing was used up. You can run it again any time."
+            : "This attempt is used. You can try this video again after 24 hours."}
         </p>
         <Link href="/" className="mt-8 inline-block rounded-full bg-leaf px-6 py-3 font-medium text-white hover:bg-leaf-dark">
           Back to home
@@ -412,7 +414,7 @@ export default function TestClient({
       <div className="test-locked mx-auto max-w-3xl px-4 py-10 sm:px-6">
         <div className="flex items-center justify-between gap-4">
           <p className="font-semibold">
-            Question {index + 1} of {total}
+            Question {shownIndex + 1} of {total}
           </p>
           <p
             className={`flex h-16 w-16 items-center justify-center rounded-full border-2 font-mono text-2xl font-semibold ${
@@ -426,7 +428,7 @@ export default function TestClient({
         <div className="mt-4 h-2 overflow-hidden rounded-full bg-cream-dark">
           <div
             className="h-full bg-leaf transition-all"
-            style={{ width: `${((index + 1) / total) * 100}%` }}
+            style={{ width: `${((shownIndex + 1) / total) * 100}%` }}
           />
         </div>
         <div className="mt-8 rounded-2xl border border-line bg-white p-6 sm:p-8">
@@ -464,7 +466,7 @@ export default function TestClient({
             disabled={selected === null || submitting}
             className="mt-6 rounded-full bg-leaf px-7 py-3 font-medium text-white hover:bg-leaf-dark disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {submitting ? "Saving..." : index + 1 === total ? "Finish test" : "Next question"}
+            {submitting ? "Saving..." : shownIndex + 1 === total ? "Finish test" : "Next question"}
           </button>
           <p className="mt-4 text-center text-sm font-medium text-danger">
             Switching tabs is an instant fail.

@@ -59,8 +59,8 @@ export default function Header() {
             </Link>
           ))}
         </nav>
-        <nav aria-label="Sections" className="flex flex-1 flex-wrap items-center gap-1 lg:hidden">
-          {NAV_SECTIONS.slice(0, 4).map((s) => (
+        <nav aria-label="Sections" className="flex flex-1 items-center gap-1 lg:hidden">
+          {NAV_SECTIONS.filter((s) => s.href === "/pricing" || s.href === "/profile").map((s) => (
             <Link
               key={s.href}
               href={s.href}
@@ -75,7 +75,7 @@ export default function Header() {
             href="/verify"
             className="hidden rounded-full border border-line bg-white px-4 py-2 text-sm font-medium hover:border-leaf sm:block"
           >
-            Verify a cert
+            Verify a certificate
           </Link>
           {signedIn ? (
             <button

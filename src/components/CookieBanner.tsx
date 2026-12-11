@@ -26,7 +26,7 @@ export default function CookieBanner() {
     };
   }, []);
 
-  function choose(choice: "accepted" | "declined") {
+  function choose(choice: "accepted") {
     try {
       localStorage.setItem(STORAGE_KEY, choice);
     } catch {
@@ -45,8 +45,8 @@ export default function CookieBanner() {
     >
       <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <p className="text-sm leading-relaxed text-ink-soft">
-          We use cookies to keep you signed in and save your watch progress. Declining still lets you browse, but
-          sign-in and saving progress need cookies.{" "}
+          We use only essential cookies, to keep you signed in and save your watch progress. No advertising or
+          tracking cookies.{" "}
           <Link href="/cookies" className="font-medium text-leaf underline">
             Cookie policy
           </Link>
@@ -54,17 +54,10 @@ export default function CookieBanner() {
         <div className="flex shrink-0 gap-2">
           <button
             type="button"
-            onClick={() => choose("declined")}
-            className="rounded-full border border-line bg-white px-5 py-2 text-sm font-medium hover:text-ink"
-          >
-            Decline
-          </button>
-          <button
-            type="button"
             onClick={() => choose("accepted")}
             className="rounded-full bg-leaf px-5 py-2 text-sm font-medium text-white hover:bg-leaf-dark"
           >
-            Accept
+            OK
           </button>
         </div>
       </div>

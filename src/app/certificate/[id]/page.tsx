@@ -1,9 +1,36 @@
 import { notFound } from "next/navigation";
 import CertificateCard from "@/components/CertificateCard";
 import { getSupabaseAdmin } from "@/lib/supabase";
-import { qrDataUrl } from "@/lib/types";
+import { qrDataUrl, VERIFY_ID_PATTERN } from "@/lib/types";
+import type { Metadata } from "next";
 
 export const dynamic = "force-dynamic";
+
+async function loadCertificate(rawId: string) {
+  const id = rawId.trim().toUpperCase();
+  if (!VERIFY_ID_PATTERN.test(id)) return null;
+  const admin = getSupabaseAdmin();
+  if (!admin) return null;
+  const { data } = await admin
+    .from("certificates")
+    .select("verify_id, name, video_title, creator, score, total, issued_at")
+    .eq("verify_id", id)
+    .single();
+  return data;
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}): Promise<Metadata> {
+  const { id } = await params;
+  const data = await loadCertificate(id);
+  if (!data) return { title: "Certificate, CertifyVid" };
+  const title = `${data.name} passed ${data.video_title}, CertifyVid`;
+  const description = `Verified CertifyVid certificate: ${data.score} of ${data.total} on a timed test about ${data.video_title} by ${data.creator}.`;
+  return { title, description, openGraph: { title, description }, twitter: { card: "summary", title, description } };
+}
 
 export default async function CertificatePage({
   params,
@@ -17,18 +44,14 @@ export default async function CertificatePage({
       <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
         <h1 className="font-serif text-3xl">Certificate not available yet</h1>
         <p className="mt-4 leading-relaxed text-ink-soft">
-          Supabase is not configured yet, so certificates cannot be loaded. Add your env vars and run the migration in supabase/migrations/001_init.sql.
+          Certificate verification is temporarily unavailable. Please try again later.
         </p>
       </div>
     );
   }
-  const { data, error } = await admin
-    .from("certificates")
-    .select("verify_id, name, video_title, creator, score, total, issued_at")
-    .or(`verify_id.eq.${id},id.eq.${id}`)
-    .single();
-  if (error || !data) notFound();
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://certifyvid.com";
+  const data = await loadCertificate(id);
+  if (!data) notFound();
+  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://certifyvid.vercel.app";
   const verifyUrl = `${baseUrl}/verify/${data.verify_id}`;
   const qr = await qrDataUrl(verifyUrl);
   return (

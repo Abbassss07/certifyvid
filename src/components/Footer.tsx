@@ -13,7 +13,7 @@ export default function Footer() {
         </div>
         <nav className="flex flex-wrap gap-5 text-sm text-ink-soft">
           <Link href="/#rules" className="hover:text-ink">Rules</Link>
-          <Link href="/verify" className="hover:text-ink">Verify a cert</Link>
+          <Link href="/verify" className="hover:text-ink">Verify a certificate</Link>
           <Link href="/profile" className="hover:text-ink">Profile</Link>
           <Link href="/pricing" className="hover:text-ink">Pricing</Link>
           <Link href="/terms" className="hover:text-ink">Terms</Link>

@@ -86,7 +86,7 @@ export default function CertificateCard({
           rel="noreferrer"
           className="rounded-full bg-leaf px-6 py-3 text-sm font-medium text-white hover:bg-leaf-dark"
         >
-          Add to LinkedIn
+          Share on LinkedIn
         </a>
         <button
           type="button"

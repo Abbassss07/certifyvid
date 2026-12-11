@@ -26,9 +26,25 @@ const plexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL ?? "https://certifyvid.vercel.app",
+  ),
   title: "CertifyVid, Your YouTube learning, verified.",
   description:
     "Learn from YouTube. Get certified for it. Watch a video, pass a timed test, and earn a certificate anyone can verify.",
+  openGraph: {
+    title: "CertifyVid, Your YouTube learning, verified.",
+    description:
+      "Learn from YouTube. Get certified for it. Watch a video, pass a timed test, and earn a certificate anyone can verify.",
+    siteName: "CertifyVid",
+    type: "website",
+  },
+  twitter: {
+    card: "summary",
+    title: "CertifyVid, Your YouTube learning, verified.",
+    description:
+      "Learn from YouTube. Get certified for it. Watch a video, pass a timed test, and earn a certificate anyone can verify.",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

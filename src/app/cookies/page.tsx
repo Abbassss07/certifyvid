@@ -36,7 +36,7 @@ export default function CookiesPage() {
 
       <h2 className="mt-10 font-serif text-2xl">Your choices</h2>
       <p className="mt-3 leading-relaxed text-ink-soft">
-        You can accept or decline cookies using the banner at the bottom of the site. Declining does not block the site, but sign-in and saving your progress need cookies, so those features will not work until you accept. You can change your choice at any time from the Cookie settings link in the footer. You can also clear cookies in your browser settings at any time, which will sign you out.
+        These are essential cookies only, so there is no tracking choice to make. The banner at the bottom of the site is a notice, and the Cookie settings link in the footer shows it again. You can clear cookies in your browser settings at any time, which will sign you out and stop progress being saved to your account until you sign in again.
       </p>
     </div>
   );

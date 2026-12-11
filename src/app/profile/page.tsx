@@ -113,7 +113,7 @@ export default function ProfilePage() {
       <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
         <h1 className="font-serif text-4xl">Profile</h1>
         <p className="mt-4 leading-relaxed text-ink-soft">
-          Supabase is not configured yet. Add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY to your env, run the SQL in supabase/migrations/001_init.sql, then sign in with Google.
+          Your profile is temporarily unavailable. Please try again later.
         </p>
       </div>
     );

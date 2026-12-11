@@ -119,8 +119,9 @@ export default function WatchClient({
     } catch {
       // Private mode, ignore.
     }
-    // Load the account copy too, and keep whichever is further. Silent
-    // when not signed in: localStorage-only behaviour, no error shown.
+    // The account copy is authoritative when signed in: a locally
+    // edited value must not unlock the test. Silent when not signed
+    // in: localStorage-only behaviour, no error shown.
     let cancelled = false;
     (async () => {
       try {
@@ -134,9 +135,12 @@ export default function WatchClient({
         const data = (await res.json().catch(() => ({}))) as { maxWatchedSeconds?: number };
         const server = Number(data.maxWatchedSeconds) || 0;
         lastSavedServerRef.current = server;
-        if (server > maxWatchedRef.current) {
-          maxWatchedRef.current = Math.min(server, video.durationSeconds);
-          setMaxWatched(maxWatchedRef.current);
+        maxWatchedRef.current = Math.min(server, video.durationSeconds);
+        setMaxWatched(maxWatchedRef.current);
+        try {
+          localStorage.setItem(storageKey, String(Math.floor(maxWatchedRef.current)));
+        } catch {
+          // Ignore.
         }
       } catch {
         // Ignore: localStorage progress still applies.
