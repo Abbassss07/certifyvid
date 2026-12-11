@@ -195,7 +195,7 @@ export function checkEligibility(meta: VideoMeta): string | null {
     return "Could not read this video length. Check the link and try again, or try a different video.";
   }
   if (meta.durationSeconds < RULES.minVideoSeconds) {
-    return `This video is too short. Videos must be at least 45 minutes long.`;
+    return `This video is too short. Videos must be at least ${RULES.minVideoSeconds / 60} minutes long.`;
   }
   if (meta.durationSeconds > RULES.maxVideoSeconds) {
     return "This video is too long. Videos must be 6 hours or less.";

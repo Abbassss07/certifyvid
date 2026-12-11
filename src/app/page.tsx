@@ -13,7 +13,7 @@ const STEPS = [
   {
     n: "1",
     title: "Paste a link",
-    text: "Any public YouTube video, 45 minutes to 6 hours, with captions. Made for teaching videos, not music, vlogs, Shorts, or entertainment.",
+    text: "Any public YouTube video, 10 minutes to 6 hours, with captions. Made for teaching videos, not music, vlogs, Shorts, or entertainment.",
   },
   {
     n: "2",
@@ -28,7 +28,7 @@ const STEPS = [
 ];
 
 const RULE_ROWS: [string, string][] = [
-  ["Video length", "45 minutes to 6 hours"],
+  ["Video length", "10 minutes to 6 hours"],
   ["Watch gate", "80 percent watched, speed up to 2x"],
   ["Questions", "40 generated per video, 20 in the test"],
   ["Time per question", "25 seconds, enforced server-side"],

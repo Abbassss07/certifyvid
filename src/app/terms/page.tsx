@@ -26,7 +26,7 @@ export default function TermsPage() {
 
       <h2 className="mt-10 font-serif text-2xl">How a certificate is earned</h2>
       <p className="mt-3 leading-relaxed text-ink-soft">
-        To earn a certificate, you must watch at least 80 percent of a video that is between 45 minutes and 6 hours long, then pass a timed test of 20 questions with a score of at least 75 percent. Each question allows 25 seconds. You get one attempt per video per 24 hours, and at most 3 tests per day.
+        To earn a certificate, you must watch at least 80 percent of a video that is between 10 minutes and 6 hours long, then pass a timed test of 20 questions with a score of at least 75 percent. Each question allows 25 seconds. You get one attempt per video per 24 hours, and at most 3 tests per day.
       </p>
       <p className="mt-3 leading-relaxed text-ink-soft">
         The test must be taken in fullscreen, with no pause. Switching tabs, minimising the window, leaving fullscreen, or opening developer tools ends the test immediately and counts as a failed attempt. Closing or refreshing the page during a test also uses up the attempt.

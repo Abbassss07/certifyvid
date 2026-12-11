@@ -6,7 +6,9 @@
  */
 export const RULES = {
   /** Minimum and maximum eligible video length, in seconds. */
-  minVideoSeconds: 45 * 60,
+  // TEMPORARY test change on 2026-12-11: owner testing end to end with a
+  // short video. Revert to 45 * 60 after the test (and the 10-minute copy).
+  minVideoSeconds: 10 * 60,
   maxVideoSeconds: 6 * 60 * 60,
   /** Fraction of the video that must be watched before the test unlocks. */
   watchRequired: 0.8,

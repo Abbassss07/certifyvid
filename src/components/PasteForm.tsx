@@ -74,7 +74,7 @@ export default function PasteForm() {
         </button>
       </div>
       <p className="mt-3 text-sm text-muted">
-        Sign in with Google to start. 45 minutes to 6 hours only. The video must have captions, and you must watch 80 percent of it first.
+        Sign in with Google to start. 10 minutes to 6 hours only. The video must have captions, and you must watch 80 percent of it first.
       </p>
       {error && (
         <p role="alert" className="mt-3 rounded-xl bg-danger-light px-4 py-3 text-sm text-danger">

@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 /**
  * POST /api/video
  * Body: { videoId } or { url }
- * Validates a YouTube link: public video, 45 minutes to 6 hours, captions
+ * Validates a YouTube link: public video, 10 minutes to 6 hours, captions
  * available. Returns the video metadata and whether questions are already
  * generated. Does not generate questions, that is /api/generate.
  * Requires a signed-in user (security fix, 2026-12-04): without auth,

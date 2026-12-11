@@ -21,7 +21,7 @@ export default async function WatchPage({
         <h1 className="font-serif text-3xl">This video is not eligible</h1>
         <p className="mt-4 leading-relaxed text-ink-soft">{ineligible}</p>
         <p className="mt-4 leading-relaxed text-ink-soft">
-          Videos must be public, 45 minutes to 6 hours, with captions.
+          Videos must be public, 10 minutes to 6 hours, with captions.
         </p>
       </div>
     );
