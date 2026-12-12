@@ -3,6 +3,7 @@ import WatchClient, { type WatchVideo } from "@/components/WatchClient";
 import { fetchVideoMeta, checkEligibility } from "@/lib/youtube";
 import { getSupabaseAdmin } from "@/lib/supabase";
 import { RULES } from "@/lib/rules";
+import { VIDEO_ID_PATTERN } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
@@ -12,7 +13,32 @@ export default async function WatchPage({
   params: Promise<{ videoId: string }>;
 }) {
   const { videoId } = await params;
-  const meta = await fetchVideoMeta(videoId);
+  if (!VIDEO_ID_PATTERN.test(videoId)) notFound();
+  // Prefer the stored row so anonymous page loads do not burn
+  // YouTube API quota on videos already checked.
+  const adminEarly = getSupabaseAdmin();
+  let meta = null;
+  if (adminEarly) {
+    const { data: stored } = await adminEarly
+      .from("videos")
+      .select("title, creator, duration_seconds, transcript_status")
+      .eq("youtube_id", videoId)
+      .single();
+    if (stored && stored.transcript_status === "available") {
+      meta = {
+        videoId,
+        title: stored.title,
+        author: stored.creator,
+        durationSeconds: stored.duration_seconds,
+        thumbnail: `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`,
+        isLive: false,
+        privacyStatus: "public",
+        categoryId: null,
+        embeddable: null,
+      };
+    }
+  }
+  if (!meta) meta = await fetchVideoMeta(videoId);
   if (!meta) notFound();
   const ineligible = checkEligibility(meta);
   if (ineligible) {

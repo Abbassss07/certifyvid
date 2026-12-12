@@ -10,8 +10,12 @@ export async function GET(req: NextRequest) {
   const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   const code = req.nextUrl.searchParams.get("code");
   const requestedNext = req.nextUrl.searchParams.get("next") ?? "/profile";
+  // Reject backslashes and control characters: new URL() treats
+  // "/\evil.example" as a protocol-relative URL to evil.example,
+  // which the old startsWith("//") check missed.
   const next =
-    requestedNext.startsWith("/") && !requestedNext.startsWith("//")
+    /^\/(?![/\\])/.test(requestedNext) &&
+    !/[\\\u0000-\u001f\u007f]/.test(requestedNext)
       ? requestedNext
       : "/profile";
   if (!url || !anon || !code) {

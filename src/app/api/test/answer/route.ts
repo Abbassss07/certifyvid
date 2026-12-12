@@ -43,6 +43,22 @@ export async function POST(req: NextRequest) {
     if (attempt.status !== "in_progress") {
       return NextResponse.json({ error: "This test is already finished." }, { status: 400 });
     }
+    const attemptAgeMs = Date.now() - new Date(attempt.started_at).getTime();
+    if (attemptAgeMs > RULES.attemptExpiryMinutes * 60 * 1000) {
+      await admin
+        .from("attempts")
+        .update({
+          status: "failed",
+          fail_reason: "abandoned",
+          finished_at: new Date().toISOString(),
+        })
+        .eq("id", attemptId)
+        .eq("status", "in_progress");
+      return NextResponse.json(
+        { error: "This test has expired and counts as a fail." },
+        { status: 410 },
+      );
+    }
     const questionIds = attempt.question_ids as string[];
     const currentIndex = attempt.current_index as number;
     if (currentIndex >= questionIds.length || questionIds[currentIndex] !== questionId) {
@@ -61,10 +77,16 @@ export async function POST(req: NextRequest) {
     const nextIndex = currentIndex + 1;
     const now = new Date();
     if (nextIndex >= questionIds.length) {
-      await admin
+      const { data: updated } = await admin
         .from("attempts")
         .update({ answers, current_index: nextIndex })
-        .eq("id", attemptId);
+        .eq("id", attemptId)
+        .eq("status", "in_progress")
+        .eq("current_index", currentIndex)
+        .select("id");
+      if (!updated || updated.length === 0) {
+        return NextResponse.json({ error: "That question was already answered." }, { status: 409 });
+      }
       return NextResponse.json({ done: true, index: nextIndex, total: questionIds.length });
     }
     const { data: nextQuestions } = await admin
@@ -75,14 +97,20 @@ export async function POST(req: NextRequest) {
     if (!next) {
       return NextResponse.json({ error: "Next question could not be loaded." }, { status: 500 });
     }
-    await admin
+    const { data: updated } = await admin
       .from("attempts")
       .update({
         answers,
         current_index: nextIndex,
         question_started_at: now.toISOString(),
       })
-      .eq("id", attemptId);
+      .eq("id", attemptId)
+      .eq("status", "in_progress")
+      .eq("current_index", currentIndex)
+      .select("id");
+    if (!updated || updated.length === 0) {
+      return NextResponse.json({ error: "That question was already answered." }, { status: 409 });
+    }
     const deadline = new Date(now.getTime() + RULES.secondsPerQuestion * 1000);
     return NextResponse.json({
       done: false,

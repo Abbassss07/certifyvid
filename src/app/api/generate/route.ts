@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getUserFromRequest } from "@/lib/auth";
-import { fetchTranscript, transcriptToText } from "@/lib/youtube";
+import { fetchTranscript, transcriptToText, fetchVideoMeta, checkEligibility } from "@/lib/youtube";
+import { claimUsage } from "@/lib/usage";
 import { generateQuestions, groqApiKey } from "@/lib/groq";
 import { getSupabaseAdmin, missingConfigMessage } from "@/lib/supabase";
 import { hasWatchedEnough } from "@/lib/watch-gate";
@@ -8,6 +9,7 @@ import { RULES } from "@/lib/rules";
 import { VIDEO_ID_PATTERN } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 /**
  * POST /api/generate
@@ -41,7 +43,7 @@ export async function POST(req: NextRequest) {
     }
     const { data: video, error: videoError } = await admin
       .from("videos")
-      .select("id, title, youtube_id, duration_seconds")
+      .select("id, title, youtube_id, duration_seconds, transcript_text")
       .eq("youtube_id", videoId)
       .single();
     if (videoError || !video) {
@@ -74,23 +76,85 @@ export async function POST(req: NextRequest) {
         { status: 403 },
       );
     }
-    const dayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
-    const { count: newToday } = await admin
-      .from("videos")
-      .select("id", { count: "exact", head: true })
-      .eq("created_by", user.id)
-      .gte("created_at", dayAgo);
-    const alreadyCounted = (existingCount ?? 0) > 0;
-    if (!alreadyCounted && (newToday ?? 0) >= RULES.maxNewVideosPerDay) {
+    // Recheck eligibility before spending Groq tokens on a video
+    // that has since gone private, unlisted or non-embeddable.
+    const freshMeta = await fetchVideoMeta(videoId);
+    if (freshMeta && checkEligibility(freshMeta)) {
+      return NextResponse.json(
+        { error: checkEligibility(freshMeta) },
+        { status: 400 },
+      );
+    }
+    // Record the generation spend before calling Groq. The old cap
+    // counted videos created by the user, so generating questions
+    // for other users' videos, stockpiled videos, partial-pool
+    // retries and parallel requests all bypassed it.
+    const claimed = await claimUsage(
+      admin,
+      user.id,
+      "generation",
+      videoId,
+      RULES.maxNewVideosPerDay,
+    );
+    if (!claimed) {
       return NextResponse.json(
         { error: `You have reached the limit of ${RULES.maxNewVideosPerDay} new videos per day.` },
         { status: 429 },
       );
     }
-    const transcript = await fetchTranscript(videoId);
-    if (!transcript || transcript.length === 0) {
+    // Reuse the transcript cached by /api/video. Only fetch (and
+    // spend a Supadata credit, counted in the ledger) when there is
+    // no cached copy.
+    let transcriptText = video.transcript_text as string | null;
+    if (!transcriptText) {
+      const transcriptClaimed = await claimUsage(
+        admin,
+        user.id,
+        "transcript",
+        videoId,
+        RULES.maxNewVideosPerDay,
+      );
+      if (!transcriptClaimed) {
+        return NextResponse.json(
+          { error: `You have reached the limit of ${RULES.maxNewVideosPerDay} new videos per day.` },
+          { status: 429 },
+        );
+      }
+      const transcript = await fetchTranscript(videoId);
+      if (!transcript || transcript.length === 0) {
+        return NextResponse.json(
+          { error: "No captions found for this video, so questions cannot be generated." },
+          { status: 400 },
+        );
+      }
+      transcriptText = transcriptToText(transcript);
+      await admin
+        .from("videos")
+        .update({
+          transcript_text: transcriptText,
+          transcript_status: "available",
+          transcript_checked_at: new Date().toISOString(),
+        })
+        .eq("id", video.id);
+    }
+    // Transcript density gate: sparse lyrics, repeated captions or
+    // near-empty transcripts cannot support 40 real questions.
+    const words = transcriptText
+      .replace(/\[\d+\]/g, " ")
+      .toLowerCase()
+      .split(/[^a-z0-9']+/)
+      .filter(Boolean);
+    const uniqueWords = new Set(words).size;
+    const wordsPerMinute =
+      video.duration_seconds > 0
+        ? words.length / (video.duration_seconds / 60)
+        : 0;
+    if (wordsPerMinute < 35 || uniqueWords < 300) {
       return NextResponse.json(
-        { error: "No captions found for this video, so questions cannot be generated." },
+        {
+          error:
+            "This video does not have enough spoken teaching content to write a fair test from its captions.",
+        },
         { status: 400 },
       );
     }
@@ -107,7 +171,7 @@ export async function POST(req: NextRequest) {
     const { questions, model } = await generateQuestions(
       apiKey,
       video.title,
-      transcriptToText(transcript),
+      transcriptText,
       needed,
       video.duration_seconds,
     );
@@ -129,6 +193,14 @@ export async function POST(req: NextRequest) {
       explanation: q.explanation,
     }));
     const { error: insertError } = await admin.from("questions").insert(rows);
+    if (!insertError) {
+      // Questions are cached forever now; the stored transcript is
+      // no longer needed and should not sit in the database.
+      await admin
+        .from("videos")
+        .update({ transcript_text: null })
+        .eq("id", video.id);
+    }
     if (insertError) {
       console.error("/api/generate insert", insertError);
       return NextResponse.json({ error: "Questions were generated but could not be saved." }, { status: 500 });

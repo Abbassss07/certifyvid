@@ -8,6 +8,12 @@ export interface VideoMeta {
   durationSeconds: number;
   thumbnail: string;
   isLive: boolean;
+  /** "public" | "unlisted" | "private" when known, else null. */
+  privacyStatus: string | null;
+  /** YouTube category id when known, else null. */
+  categoryId: string | null;
+  /** False when the creator disabled embedding, else true/null. */
+  embeddable: boolean | null;
 }
 
 export interface TranscriptSegment {
@@ -101,13 +107,18 @@ async function fetchVideoMetaFromDataApi(videoId: string): Promise<VideoMeta | n
   if (!key) return null;
   try {
     const url = `https://www.googleapis.com/youtube/v3/videos?part=snippet,contentDetails,status&id=${encodeURIComponent(videoId)}&key=${encodeURIComponent(key)}`;
-    const res = await fetch(url, { cache: "no-store" });
+    const res = await fetch(url, { next: { revalidate: 3600 }, signal: AbortSignal.timeout(10_000) });
     if (!res.ok) return null;
     const data = (await res.json()) as {
       items?: {
-        snippet?: { title?: string; channelTitle?: string; liveBroadcastContent?: string };
+        snippet?: {
+          title?: string;
+          channelTitle?: string;
+          liveBroadcastContent?: string;
+          categoryId?: string;
+        };
         contentDetails?: { duration?: string };
-        status?: { privacyStatus?: string };
+        status?: { privacyStatus?: string; embeddable?: boolean };
       }[];
     };
     const item = data.items?.[0];
@@ -119,6 +130,9 @@ async function fetchVideoMetaFromDataApi(videoId: string): Promise<VideoMeta | n
       durationSeconds: parseISO8601Duration(item.contentDetails?.duration ?? ""),
       thumbnail: `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`,
       isLive: item.snippet.liveBroadcastContent === "live",
+      privacyStatus: item.status?.privacyStatus ?? null,
+      categoryId: item.snippet.categoryId ?? null,
+      embeddable: item.status?.embeddable ?? null,
     };
   } catch {
     return null;
@@ -142,6 +156,7 @@ export async function fetchVideoMeta(videoId: string): Promise<VideoMeta | null>
       },
       // No Next.js data cache: watch pages are over the 2MB cache limit.
       cache: "no-store",
+      signal: AbortSignal.timeout(10_000),
     });
     if (res.ok) {
       const html = await res.text();
@@ -152,9 +167,21 @@ export async function fetchVideoMeta(videoId: string): Promise<VideoMeta | null>
             author?: string;
             lengthSeconds?: string;
             isLiveContent?: boolean;
+            isPrivate?: boolean;
+            isUnlisted?: boolean;
           }
         | undefined;
       if (details?.title) {
+        const micro = player?.microformat as
+          | { playerMicroformatRenderer?: { category?: string; isUnlisted?: boolean } }
+          | undefined;
+        const categoryName = micro?.playerMicroformatRenderer?.category ?? null;
+        const categoryId = categoryName
+          ? (CATEGORY_NAME_TO_ID[categoryName] ?? null)
+          : null;
+        const isUnlisted = Boolean(
+          details.isUnlisted ?? micro?.playerMicroformatRenderer?.isUnlisted,
+        );
         return {
           videoId,
           title: details.title,
@@ -162,6 +189,13 @@ export async function fetchVideoMeta(videoId: string): Promise<VideoMeta | null>
           durationSeconds: Number(details.lengthSeconds ?? 0),
           thumbnail: `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`,
           isLive: Boolean(details.isLiveContent),
+          privacyStatus: details.isPrivate
+            ? "private"
+            : isUnlisted
+              ? "unlisted"
+              : "public",
+          categoryId,
+          embeddable: null,
         };
       }
     }
@@ -183,14 +217,66 @@ export async function fetchVideoMeta(videoId: string): Promise<VideoMeta | null>
       durationSeconds: 0,
       thumbnail: `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`,
       isLive: false,
+      privacyStatus: null,
+      categoryId: null,
+      embeddable: null,
     };
   } catch {
     return null;
   }
 }
 
+/** YouTube category names seen in the watch-page microformat. */
+const CATEGORY_NAME_TO_ID: Record<string, string> = {
+  "Film & Animation": "1",
+  "Autos & Vehicles": "2",
+  Music: "10",
+  "Pets & Animals": "15",
+  Sports: "17",
+  "Travel & Events": "19",
+  Gaming: "20",
+  "People & Blogs": "22",
+  Comedy: "23",
+  Entertainment: "24",
+  "News & Politics": "25",
+  "Howto & Style": "26",
+  Education: "27",
+  "Science & Technology": "28",
+  "Nonprofits & Activism": "29",
+};
+
+/**
+ * Categories that are clearly not teaching content. This is a
+ * denylist, not an allowlist: category is creator-chosen, so an
+ * allowlist would false-reject legitimate lectures filed under
+ * People & Blogs or Entertainment while doing nothing against a
+ * motivated uploader who simply selects Education. The denylist
+ * stops the casual music/comedy/gaming/sports certificate the
+ * homepage promises against. It does not prove a video is
+ * educational; that needs transcript classification (owner decision).
+ */
+const BLOCKED_CATEGORY_IDS = new Set([
+  "1", // Film & Animation
+  "10", // Music
+  "17", // Sports
+  "20", // Gaming
+  "23", // Comedy
+  "30", "31", "32", "33", "34", "36", "37", "38", "39", "40", "41", "42",
+  "43", // Shows
+  "44", // Trailers
+]);
+
 export function checkEligibility(meta: VideoMeta): string | null {
   if (meta.isLive) return "Live streams are not eligible. Use a recorded video.";
+  if (meta.privacyStatus && meta.privacyStatus !== "public") {
+    return "Only public videos are eligible. Unlisted and private videos cannot be certified.";
+  }
+  if (meta.embeddable === false) {
+    return "This video cannot be played inside CertifyVid, so it cannot be certified.";
+  }
+  if (meta.categoryId && BLOCKED_CATEGORY_IDS.has(meta.categoryId)) {
+    return "This video is not teaching content. CertifyVid certificates are for educational videos, not music, comedy, gaming, sports or entertainment.";
+  }
   if (!meta.durationSeconds) {
     return "Could not read this video length. Check the link and try again, or try a different video.";
   }
@@ -251,7 +337,7 @@ async function fetchTranscriptFromSupadata(
   try {
     let res = await fetch(
       `https://api.supadata.ai/v1/transcript?url=${encodeURIComponent(watchUrl)}&lang=en&mode=native`,
-      { headers, cache: "no-store" },
+      { headers, cache: "no-store", signal: AbortSignal.timeout(15_000) },
     );
     if (!res.ok) return null;
     let data = (await res.json()) as SupadataResponse;
@@ -260,8 +346,8 @@ async function fetchTranscriptFromSupadata(
     for (let i = 0; i < 10 && data.jobId && !data.content; i++) {
       await new Promise((resolve) => setTimeout(resolve, 2000));
       res = await fetch(
-        `https://api.supadata.ai/v1/transcript/${data.jobId}`,
-        { headers, cache: "no-store" },
+        `https://api.supadata.ai/v1/transcript/${encodeURIComponent(data.jobId)}`,
+        { headers, cache: "no-store", signal: AbortSignal.timeout(15_000) },
       );
       if (!res.ok) return null;
       data = (await res.json()) as SupadataResponse;

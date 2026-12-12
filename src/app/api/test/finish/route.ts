@@ -39,21 +39,33 @@ export async function POST(req: NextRequest) {
     }
     const { data: attempt } = await admin
       .from("attempts")
-      .select("*, videos(title, creator, youtube_id)")
+      .select("*, videos(title, creator, youtube_id, duration_seconds)")
       .eq("id", attemptId)
       .single();
     if (!attempt || attempt.user_id !== user.id) {
       return NextResponse.json({ error: "Attempt not found." }, { status: 404 });
     }
     if (attempt.status !== "in_progress") {
+      const { data: existingCert } = await admin
+        .from("certificates")
+        .select("verify_id")
+        .eq("user_id", user.id)
+        .eq("video_id", attempt.video_id)
+        .single();
       return NextResponse.json({
-        score: attempt.score ?? 0,
+        // No score for instant-fail or abandoned attempts: returning
+        // it turned finish into an answer-key oracle.
+        score: attempt.fail_reason ? null : (attempt.score ?? 0),
         total: RULES.questionsPerTest,
         passed: attempt.status === "passed",
         status: attempt.status,
         alreadyFinished: true,
+        certificateVerifyId: existingCert?.verify_id ?? null,
       });
     }
+    const attemptExpired =
+      Date.now() - new Date(attempt.started_at).getTime() >
+      RULES.attemptExpiryMinutes * 60 * 1000;
     const questionIds = attempt.question_ids as string[];
     const answers = (attempt.answers ?? {}) as Record<string, number>;
     const { data: questions } = await admin
@@ -67,24 +79,39 @@ export async function POST(req: NextRequest) {
     for (const id of questionIds) {
       if (answers[id] !== undefined && answers[id] === correctById.get(id)) score++;
     }
-    const failedByRule = reason === "instant_fail" || reason === "abandoned";
+    const failedByRule =
+      reason === "instant_fail" || reason === "abandoned" || attemptExpired;
     const answeredAll = questionIds.every((id) => answers[id] !== undefined);
     const passed = !failedByRule && answeredAll && score >= RULES.passScore;
     const status = passed ? "passed" : "failed";
     const now = new Date().toISOString();
-    await admin
+    const { data: finishedRows, error: finishError } = await admin
       .from("attempts")
       .update({
         status,
         score,
         finished_at: now,
-        fail_reason: failedByRule ? reason : null,
+        fail_reason: failedByRule ? (attemptExpired ? "abandoned" : reason) : null,
       })
-      .eq("id", attemptId);
+      .eq("id", attemptId)
+      .eq("status", "in_progress")
+      .select("id");
+    if (finishError || !finishedRows || finishedRows.length === 0) {
+      // Lost a race with a parallel finish, or the update failed.
+      // Never issue a certificate on an attempt we did not finish.
+      return NextResponse.json(
+        { error: "This test was already finished." },
+        { status: 409 },
+      );
+    }
 
     let certificateVerifyId: string | null = null;
     if (passed) {
-      const video = attempt.videos as { title: string; creator: string } | null;
+      const video = attempt.videos as {
+        title: string;
+        creator: string;
+        duration_seconds: number;
+      } | null;
       const { data: existing } = await admin
         .from("certificates")
         .select("verify_id")
@@ -94,31 +121,50 @@ export async function POST(req: NextRequest) {
       if (existing) {
         certificateVerifyId = (existing as { verify_id: string }).verify_id;
       } else {
-        const verifyId = makeVerifyId();
-        const { data: cert, error } = await admin
-          .from("certificates")
-          .insert({
-            verify_id: verifyId,
-            user_id: user.id,
-            video_id: attempt.video_id,
-            attempt_id: attemptId,
-            name: user.name,
-            video_title: video?.title ?? "YouTube video",
-            creator: video?.creator ?? "Unknown creator",
-            score,
-            total: RULES.questionsPerTest,
-          })
-          .select("verify_id")
-          .single();
-        if (!error && cert) certificateVerifyId = cert.verify_id;
+        for (let tries = 0; tries < 3 && !certificateVerifyId; tries++) {
+          const verifyId = makeVerifyId();
+          const { data: cert, error } = await admin
+            .from("certificates")
+            .insert({
+              verify_id: verifyId,
+              user_id: user.id,
+              video_id: attempt.video_id,
+              attempt_id: attemptId,
+              name: user.name,
+              video_title: video?.title ?? "YouTube video",
+              creator: video?.creator ?? "Unknown creator",
+              score,
+              total: RULES.questionsPerTest,
+              duration_seconds: video?.duration_seconds ?? null,
+            })
+            .select("verify_id")
+            .single();
+          if (!error && cert) {
+            certificateVerifyId = cert.verify_id;
+          } else if (error?.code === "23505") {
+            const { data: raced } = await admin
+              .from("certificates")
+              .select("verify_id")
+              .eq("user_id", user.id)
+              .eq("video_id", attempt.video_id)
+              .single();
+            if (raced) certificateVerifyId = raced.verify_id;
+            // Otherwise it was a verify-ID collision: retry.
+          } else {
+            console.error("/api/test/finish certificate insert", error);
+            break;
+          }
+        }
       }
     }
     return NextResponse.json({
-      score,
+      // Score only for a completed test. Returning it for instant
+      // fail, abandoned or incomplete attempts is an answer oracle.
+      score: failedByRule || !answeredAll ? null : score,
       total: RULES.questionsPerTest,
       passed,
       status,
-      failReason: failedByRule ? reason : null,
+      failReason: failedByRule ? (attemptExpired ? "abandoned" : reason) : null,
       certificateVerifyId,
     });
   } catch (err) {

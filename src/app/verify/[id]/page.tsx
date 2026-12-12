@@ -15,7 +15,7 @@ async function loadCertificate(rawId: string) {
   const { data } = await admin
     .from("certificates")
     .select(
-      "verify_id, name, video_title, creator, score, total, issued_at, videos(duration_seconds)",
+      "verify_id, name, video_title, creator, score, total, issued_at, duration_seconds, videos(duration_seconds)",
     )
     .eq("verify_id", id)
     .single();
@@ -69,9 +69,13 @@ export default async function VerifyIdPage({
   const verifyUrl = `${baseUrl}/verify/${data.verify_id}`;
   const qr = await qrDataUrl(verifyUrl);
   const video = data.videos as unknown as { duration_seconds: number } | null;
+  const durationSeconds =
+    (data as { duration_seconds?: number | null }).duration_seconds ??
+    video?.duration_seconds ??
+    0;
   const rules: [string, string][] = [
-    ...(video?.duration_seconds
-      ? [["Video length", formatDuration(video.duration_seconds)] as [string, string]]
+    ...(durationSeconds
+      ? [["Video length", formatDuration(durationSeconds)] as [string, string]]
       : []),
     ["Watch gate", "At least 80 percent watched before the test unlocked, speed up to 2x"],
     [

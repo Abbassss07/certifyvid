@@ -27,6 +27,10 @@ export const RULES = {
   maxTestsPerDay: 3,
   /** Max new videos a user can submit for generation per day. */
   maxNewVideosPerDay: 3,
+  /** A test attempt expires this long after it starts. 20 questions
+   * at 25 seconds is 500 seconds; 20 minutes leaves network grace
+   * while preventing pause, harvest and resume-later cheating. */
+  attemptExpiryMinutes: 20,
 } as const;
 
 /** Groq free-tier chat models. Llama models left the free tier on 2026-08-16. */

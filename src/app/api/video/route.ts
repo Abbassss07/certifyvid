@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { extractVideoId, fetchVideoMeta, checkEligibility, fetchTranscript } from "@/lib/youtube";
+import { extractVideoId, fetchVideoMeta, checkEligibility, fetchTranscript, transcriptToText } from "@/lib/youtube";
+import { claimUsage } from "@/lib/usage";
 import { getUserFromRequest } from "@/lib/auth";
 import { getSupabaseAdmin, missingConfigMessage } from "@/lib/supabase";
 import { RULES } from "@/lib/rules";
@@ -58,33 +59,23 @@ export async function POST(req: NextRequest) {
     // spending another Supadata credit on every check.
     const { data: existingVideo } = await admin
       .from("videos")
-      .select("id, transcript_status, created_by")
+      .select("id, transcript_status, transcript_text, transcript_checked_at")
       .eq("youtube_id", videoId)
       .single();
     const transcriptCached =
       existingVideo?.transcript_status === "available";
+    let fetchedTranscriptText: string | null = null;
     if (!transcriptCached) {
-      // Protect the shared monthly transcript allowance: one account
-      // may trigger at most maxNewVideosPerDay new transcript fetches
-      // per day. Cached videos are always free to re-check.
-      if (existingVideo?.created_by !== user.id) {
-        const dayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
-        const { count: newToday } = await admin
-          .from("videos")
-          .select("id", { count: "exact", head: true })
-          .eq("created_by", user.id)
-          .gte("created_at", dayAgo);
-        if ((newToday ?? 0) >= RULES.maxNewVideosPerDay) {
-          return NextResponse.json(
-            {
-              error: `You have reached the limit of ${RULES.maxNewVideosPerDay} new videos per day. Videos already checked by anyone can still be re-checked for free.`,
-            },
-            { status: 429 },
-          );
-        }
-      }
-      const transcript = await fetchTranscript(videoId);
-      if (!transcript || transcript.length === 0) {
+      // Negative cache: a video with no captions checked in the last
+      // 24 hours is not refetched, so retrying it cannot drain the
+      // shared Supadata allowance.
+      const checkedAt = existingVideo?.transcript_checked_at
+        ? Date.parse(existingVideo.transcript_checked_at)
+        : 0;
+      if (
+        existingVideo?.transcript_status === "unavailable" &&
+        Date.now() - checkedAt < 24 * 60 * 60 * 1000
+      ) {
         return NextResponse.json(
           {
             error:
@@ -93,6 +84,47 @@ export async function POST(req: NextRequest) {
           { status: 400 },
         );
       }
+      // Record the spend before fetching. Failed fetches count too:
+      // previously they created no row, so the cap never moved and
+      // one account could drain the monthly allowance by retrying.
+      const claimed = await claimUsage(
+        admin,
+        user.id,
+        "transcript",
+        videoId,
+        RULES.maxNewVideosPerDay,
+      );
+      if (!claimed) {
+        return NextResponse.json(
+          {
+            error: `You have reached the limit of ${RULES.maxNewVideosPerDay} new videos per day. Videos already checked by anyone can still be re-checked for free.`,
+          },
+          { status: 429 },
+        );
+      }
+      const transcript = await fetchTranscript(videoId);
+      if (!transcript || transcript.length === 0) {
+        await admin.from("videos").upsert(
+          {
+            youtube_id: videoId,
+            title: meta.title,
+            creator: meta.author,
+            duration_seconds: meta.durationSeconds,
+            transcript_status: "unavailable",
+            transcript_checked_at: new Date().toISOString(),
+            created_by: user.id,
+          },
+          { onConflict: "youtube_id", ignoreDuplicates: false },
+        );
+        return NextResponse.json(
+          {
+            error:
+              "No captions found for this video. CertifyVid needs a transcript to write questions, so this video cannot be certified yet.",
+          },
+          { status: 400 },
+        );
+      }
+      fetchedTranscriptText = transcriptToText(transcript);
     }
 
     let questionsReady = false;
@@ -103,6 +135,14 @@ export async function POST(req: NextRequest) {
       creator: meta.author,
       duration_seconds: meta.durationSeconds,
       transcript_status: "available",
+      // Cache the transcript so generation does not spend a second
+      // Supadata credit. Cleared once questions exist.
+      ...(fetchedTranscriptText
+        ? {
+            transcript_text: fetchedTranscriptText,
+            transcript_checked_at: new Date().toISOString(),
+          }
+        : {}),
     };
     const { data: video } = existingVideo
       ? await admin

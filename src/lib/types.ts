@@ -51,15 +51,24 @@ export interface CertificateRow {
 }
 
 export function makeVerifyId(): string {
+  // 10 random characters from a 31-character alphabet (about 49 bits),
+  // lengthened 2026-12-12 from 6 characters so the public verify
+  // endpoint cannot be enumerated. Rejection sampling avoids modulo
+  // bias. Old 6-character IDs remain valid via the pattern below.
   const alphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
-  const bytes = new Uint8Array(6);
-  globalThis.crypto.getRandomValues(bytes);
-  const pick = (start: number, n: number) =>
-    Array.from(bytes.slice(start, start + n), (b) => alphabet[b % alphabet.length]).join("");
-  return `CV-${pick(0, 4)}-${pick(4, 2)}`;
+  const limit = Math.floor(256 / alphabet.length) * alphabet.length;
+  const chars: string[] = [];
+  while (chars.length < 10) {
+    const bytes = new Uint8Array(16);
+    globalThis.crypto.getRandomValues(bytes);
+    for (const b of bytes) {
+      if (b < limit && chars.length < 10) chars.push(alphabet[b % alphabet.length]);
+    }
+  }
+  return `CV-${chars.slice(0, 5).join("")}-${chars.slice(5).join("")}`;
 }
 
-export const VERIFY_ID_PATTERN = /^CV-[A-Z0-9]{4}-[A-Z0-9]{2}$/;
+export const VERIFY_ID_PATTERN = /^CV-(?:[A-Z0-9]{4}-[A-Z0-9]{2}|[A-Z0-9]{5}-[A-Z0-9]{5})$/;
 
 export const VIDEO_ID_PATTERN = /^[A-Za-z0-9_-]{11}$/;
 

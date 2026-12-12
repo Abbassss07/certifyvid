@@ -21,6 +21,8 @@ interface VideoRow {
 async function resolveVideo(
   admin: SupabaseClient,
   videoId: string,
+  userId: string,
+  createIfMissing: boolean,
 ): Promise<VideoRow | null> {
   const { data } = await admin
     .from("videos")
@@ -28,32 +30,47 @@ async function resolveVideo(
     .eq("youtube_id", videoId)
     .single();
   if (data) return data;
+  // GET must be read-only: it previously created video rows and
+  // burned YouTube API quota on a plain progress load.
+  if (!createIfMissing) return null;
   const meta = await fetchVideoMeta(videoId);
   if (!meta) return null;
   if (checkEligibility(meta)) return null;
+  await admin.from("videos").upsert(
+    {
+      youtube_id: videoId,
+      title: meta.title,
+      creator: meta.author,
+      duration_seconds: meta.durationSeconds,
+      transcript_status: "unknown",
+      created_by: userId,
+    },
+    { onConflict: "youtube_id", ignoreDuplicates: true },
+  );
   const { data: created } = await admin
     .from("videos")
-    .upsert(
-      {
-        youtube_id: videoId,
-        title: meta.title,
-        creator: meta.author,
-        duration_seconds: meta.durationSeconds,
-        transcript_status: "unknown",
-      },
-      { onConflict: "youtube_id" },
-    )
     .select("id, duration_seconds")
+    .eq("youtube_id", videoId)
     .single();
   return created ?? null;
 }
 
 /**
- * Tolerance, in seconds, added to the rate bound below. It covers
- * network delay and the save fired when a tab is hidden or closed,
- * so a legitimate save is never rejected for being a few seconds late.
+ * Watch-progress rate bound (security fix, 2026-12-12).
+ *
+ * The old bound granted elapsed*2 + 30s per save and reset the clock
+ * on every save, so spamming saves granted +30s per request and 80%
+ * could be forged in about 15 requests. Waiting also accumulated
+ * credit. Now credit is purely proportional to wall-clock time
+ * since the last save, capped at 30 counted seconds per save (the
+ * real client saves every 10 seconds, advancing at most 20s at 2x),
+ * with a small proportional allowance for timing jitter. Forging
+ * progress now takes roughly as long as watching at 2x, with
+ * frequent saves, which is the honest cost.
  */
-const PROGRESS_TOLERANCE_SECONDS = 30;
+const MAX_COUNTED_ELAPSED_SECONDS = 30;
+const CREDIT_RATE = RULES.maxPlaybackRate + 0.25;
+const FIRST_SAVE_CAP_SECONDS = 60;
 
 /**
  * GET /api/watch/progress?videoId=...
@@ -73,7 +90,7 @@ export async function GET(req: NextRequest) {
   if (!VIDEO_ID_PATTERN.test(videoId)) {
     return NextResponse.json({ error: "A valid videoId is required." }, { status: 400 });
   }
-  const video = await resolveVideo(admin, videoId);
+  const video = await resolveVideo(admin, videoId, user.id, false);
   if (!video) {
     return NextResponse.json({ maxWatchedSeconds: 0 });
   }
@@ -113,7 +130,7 @@ export async function POST(req: NextRequest) {
     if (!VIDEO_ID_PATTERN.test(videoId)) {
       return NextResponse.json({ error: "A valid videoId is required." }, { status: 400 });
     }
-    const video = await resolveVideo(admin, videoId);
+    const video = await resolveVideo(admin, videoId, user.id, true);
     if (!video) {
       return NextResponse.json(
         { error: "This video is not eligible, so progress cannot be saved." },
@@ -129,25 +146,20 @@ export async function POST(req: NextRequest) {
       .eq("video_id", video.id)
       .single();
     const previous = existing?.max_watched_seconds ?? 0;
-    // Rate bound (security fix, 2026-12-04): once a row exists, the
-    // furthest point can only advance as fast as real playback, at
-    // most 2x the wall-clock time since the last save plus tolerance.
-    // A single request can no longer jump from 0 to 100%. A first
-    // save is capped at 3 minutes: legitimate signed-in saves arrive
-    // every 10 seconds, so the first one is small. The trade-off is
-    // that progress watched while signed out beyond 3 minutes is not
-    // restored on sign-in; closing that properly needs server-issued
-    // watch heartbeats.
-    let allowed = existing ? clamped : Math.min(clamped, 180);
+    // First save is capped at 60 seconds: legitimate signed-in saves
+    // arrive every 10 seconds, so the first one is small. Progress
+    // watched while signed out beyond that is not restored on
+    // sign-in; closing that properly needs server-issued heartbeats.
+    let allowed = existing
+      ? clamped
+      : Math.min(clamped, FIRST_SAVE_CAP_SECONDS);
     if (existing) {
       const lastSave = Date.parse(existing.updated_at ?? "");
       const elapsed = Number.isFinite(lastSave)
         ? Math.max(0, (Date.now() - lastSave) / 1000)
         : 0;
-      allowed = Math.min(
-        clamped,
-        previous + elapsed * RULES.maxPlaybackRate + PROGRESS_TOLERANCE_SECONDS,
-      );
+      const counted = Math.min(elapsed, MAX_COUNTED_ELAPSED_SECONDS);
+      allowed = Math.min(clamped, previous + counted * CREDIT_RATE);
     }
     const stored = Math.max(previous, allowed);
     if (stored === (existing?.max_watched_seconds ?? 0) && existing) {

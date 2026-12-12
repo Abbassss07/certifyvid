@@ -37,7 +37,7 @@ export default function TestClient({
   const [submitting, setSubmitting] = useState(false);
   const [failReason, setFailReason] = useState("");
   const [result, setResult] = useState<{
-    score: number;
+    score: number | null;
     total: number;
     passed: boolean;
     certificateVerifyId: string | null;
@@ -83,7 +83,7 @@ export default function TestClient({
         body: JSON.stringify({ attemptId: id, reason }),
       });
       return (await res.json().catch(() => null)) as {
-        score: number;
+        score: number | null;
         total: number;
         passed: boolean;
         certificateVerifyId: string | null;
@@ -383,7 +383,7 @@ export default function TestClient({
           {isDemo ? "Demo finished" : result.passed ? "You passed" : "Not this time"}
         </h1>
         <p className="mt-4 font-mono text-3xl font-semibold text-leaf">
-          {result.score} / {result.total}
+          {result.score ?? 0} / {result.total}
         </p>
         <p className="mt-4 leading-relaxed text-ink-soft">
           {isDemo
