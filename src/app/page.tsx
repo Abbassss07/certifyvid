@@ -153,7 +153,7 @@ export default function Home() {
               Your name here
             </p>
             <p className="mt-6 text-ink-soft">
-              completed the video course and passed the timed assessment.
+              completed the video and passed the timed assessment.
             </p>
             <Link
               href="/verify"

@@ -44,3 +44,63 @@ textarea {
   user-select: text;
   -webkit-user-select: text;
 }
+
+/* Certificate PDF: Download PDF calls window.print(), so the print
+   stylesheet is the PDF. One A4 landscape page, no site chrome.
+   @page margin 0 also removes Chrome's print header/footer
+   (date, title, URL, page numbers) in most cases. */
+@page {
+  size: A4 landscape;
+  margin: 0;
+}
+
+@media print {
+  *,
+  *::before,
+  *::after {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  html,
+  body {
+    background: var(--color-cream) !important;
+  }
+
+  body {
+    display: block !important;
+    min-height: 0 !important;
+  }
+
+  main {
+    display: block !important;
+  }
+
+  /* The sheet is exactly one landscape page. Slightly under the full
+     297mm x 210mm so rounding never spills onto a second page, with
+     its own padding keeping the certificate clear of the edges. */
+  .certificate-sheet {
+    width: 296.5mm;
+    height: 209.5mm;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 10mm 12mm 8mm;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    overflow: hidden;
+    background: var(--color-cream);
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  .certificate-card {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 6mm 14mm !important;
+    box-shadow: none !important;
+  }
+}

@@ -55,9 +55,9 @@ export default async function CertificatePage({
   const verifyUrl = `${baseUrl}/verify/${data.verify_id}`;
   const qr = await qrDataUrl(verifyUrl);
   return (
-    <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-      <p className="text-center text-sm font-semibold tracking-[0.2em] text-leaf">PASSED</p>
-      <div className="mt-6">
+    <div className="mx-auto max-w-6xl px-4 py-12 print:m-0 print:max-w-none print:p-0 sm:px-6">
+      <p className="text-center text-sm font-semibold tracking-[0.2em] text-leaf print:hidden">PASSED</p>
+      <div className="mt-6 print:m-0">
         <CertificateCard
           name={data.name}
           videoTitle={data.video_title}

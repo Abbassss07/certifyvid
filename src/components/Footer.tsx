@@ -3,7 +3,7 @@ import CookieSettingsButton from "@/components/CookieSettingsButton";
 
 export default function Footer() {
   return (
-    <footer className="border-t border-line bg-cream-dark/60">
+    <footer className="border-t border-line bg-cream-dark/60 print:hidden">
       <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-10 sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <div>
           <p className="font-bold">CertifyVid</p>

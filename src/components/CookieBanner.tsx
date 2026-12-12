@@ -41,7 +41,7 @@ export default function CookieBanner() {
     <div
       role="region"
       aria-label="Cookie consent"
-      className="fixed inset-x-0 bottom-0 z-50 border-t border-line bg-white shadow-[0_-4px_24px_rgba(0,0,0,0.08)]"
+      className="fixed inset-x-0 bottom-0 z-50 print:hidden border-t border-line bg-white shadow-[0_-4px_24px_rgba(0,0,0,0.08)]"
     >
       <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <p className="text-sm leading-relaxed text-ink-soft">

@@ -87,12 +87,12 @@ export default async function VerifyIdPage({
     ],
   ];
   return (
-    <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-      <p className="text-center font-semibold text-leaf">VALID CERTIFICATE</p>
-      <p className="mt-2 text-center text-sm text-muted">
+    <div className="mx-auto max-w-6xl px-4 py-12 print:m-0 print:max-w-none print:p-0 sm:px-6">
+      <p className="text-center font-semibold text-leaf print:hidden">VALID CERTIFICATE</p>
+      <p className="mt-2 text-center text-sm text-muted print:hidden">
         This certificate was issued by CertifyVid and matches the record on file.
       </p>
-      <div className="mt-6">
+      <div className="mt-6 print:m-0">
         <CertificateCard
           name={data.name}
           videoTitle={data.video_title}
@@ -109,7 +109,7 @@ export default async function VerifyIdPage({
           qrUrl={qr || undefined}
         />
       </div>
-      <section className="mx-auto mt-10 max-w-2xl rounded-2xl border border-line bg-white p-6">
+      <section className="mx-auto mt-10 max-w-2xl rounded-2xl border border-line bg-white p-6 print:hidden">
         <h2 className="font-serif text-2xl">How this certificate was earned</h2>
         <p className="mt-2 text-sm leading-relaxed text-muted">
           These are the rules the test was taken under. They are the same for
