@@ -167,9 +167,9 @@ export default function Home() {
 
       <section id="pricing" className="scroll-mt-24 border-t border-line">
         <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-          <h2 className="font-serif text-3xl sm:text-4xl">Pay only for the certificate.</h2>
+          <h2 className="font-serif text-3xl sm:text-4xl">Your first certificate is free.</h2>
           <p className="mt-4 max-w-2xl leading-relaxed text-ink-soft">
-            Watching and taking the test is free. Claim one certificate for ₹99, get unlimited certificates for ₹300 a month, or pay ₹1,999 once for lifetime access. Payments are not live yet.
+            Watching and taking the test is free, and every account gets one free certificate. After that, claim a certificate for ₹99, get unlimited certificates for ₹300 a month, or pay ₹1,999 once for lifetime access. Payments are not live yet.
           </p>
           <Link
             href="/pricing"

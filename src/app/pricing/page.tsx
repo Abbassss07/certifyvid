@@ -4,7 +4,7 @@ import Link from "next/link";
 export const metadata: Metadata = {
   title: "Pricing, CertifyVid",
   description:
-    "CertifyVid pricing: Rs 99 per certificate, Rs 300 a month for unlimited certificates, or Rs 1,999 once for lifetime access. Watching and taking the test is free.",
+    "CertifyVid pricing: your first certificate is free, then Rs 99 per certificate, Rs 300 a month for unlimited certificates, or Rs 1,999 once for lifetime access. Watching and taking the test is free.",
 };
 
 const TIERS = [
@@ -14,7 +14,7 @@ const TIERS = [
     per: "per certificate",
     points: [
       "One verified certificate",
-      "For one video you passed",
+      "After your free certificate",
       "Public verify page with QR code",
     ],
     highlight: false,
@@ -48,9 +48,24 @@ export default function PricingPage() {
     <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
       <h1 className="font-serif text-4xl sm:text-5xl">Simple pricing.</h1>
       <p className="mt-4 max-w-2xl leading-relaxed text-ink-soft">
-        Watching a video and taking the test is free. You pay only to claim a
+        Watching a video and taking the test is free. Your first certificate
+        is free too, one per account. After that, you pay only to claim a
         certificate, or to get unlimited certificates.
       </p>
+
+      <div className="mt-8 rounded-2xl border-2 border-leaf bg-white p-6">
+        <p className="text-xs font-semibold tracking-[0.2em] text-leaf">
+          START FREE
+        </p>
+        <h2 className="mt-2 text-xl font-semibold">
+          Your first certificate is free
+        </h2>
+        <p className="mt-2 max-w-2xl leading-relaxed text-ink-soft">
+          Every account gets one free certificate, ever. Pass your first test
+          and claim it at no cost. The prices below apply only after that free
+          certificate has been used.
+        </p>
+      </div>
 
       <div className="mt-10 grid gap-6 md:grid-cols-3">
         {TIERS.map((tier) => (
@@ -88,8 +103,9 @@ export default function PricingPage() {
       </div>
 
       <p className="mt-10 leading-relaxed text-ink-soft">
-        Payments are not live yet. These are the prices when payments launch.
-        No payment is taken right now, so there is nothing to refund yet.
+        Payments are not live yet. These are the prices when payments launch,
+        after your one free certificate. No payment is taken right now, so
+        there is nothing to refund yet.
       </p>
       <p className="mt-3 leading-relaxed text-ink-soft">
         Prices are in Indian rupees. A certificate is issued only when you pass

@@ -49,7 +49,7 @@ export default function TermsPage() {
 
       <h2 className="mt-10 font-serif text-2xl">Pricing</h2>
       <p className="mt-3 leading-relaxed text-ink-soft">
-        Watching a video and taking the test is free. You pay only to claim a certificate, or to get unlimited certificates. The prices are ₹99 per certificate, ₹300 per month for unlimited certificates with cancellation anytime, and ₹1,999 one time for lifetime access with unlimited certificates forever. See the pricing page for the full details.
+        Watching a video and taking the test is free. Your first certificate is free too, one per account, ever. After that free certificate has been used, you pay only to claim a certificate, or to get unlimited certificates. The prices are ₹99 per certificate, ₹300 per month for unlimited certificates with cancellation anytime, and ₹1,999 one time for lifetime access with unlimited certificates forever. See the pricing page for the full details.
       </p>
       <p className="mt-3 leading-relaxed text-ink-soft">
         Payments are not live yet. No payment is taken right now, so there is nothing to refund yet. Limits on free third party services may restrict how many new videos can be processed in a day.
