@@ -40,57 +40,65 @@ export default function CertificateCard({
     }
   }
   return (
-    <div className="certificate-sheet mx-auto max-w-2xl">
-      <div className="certificate-card rounded-2xl border-2 border-leaf bg-white px-6 py-10 text-center shadow-sm sm:px-12">
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border-2 border-leaf text-2xl print:h-11 print:w-11 print:text-xl font-bold text-leaf" aria-hidden="true">
-          C
-        </div>
-        <p className="mt-4 text-xs font-semibold tracking-[0.25em] text-leaf print:mt-3">
-          CERTIFYVID · VERIFIED ASSESSMENT
-        </p>
-        <h2 className="mt-3 font-serif text-4xl leading-tight sm:text-5xl print:text-4xl">
-          Certificate of Completion
-        </h2>
-        <div className="mx-auto mt-5 h-px w-24 bg-leaf print:mt-3" />
-        <p className="mt-6 text-sm text-muted print:mt-4">This is to certify that</p>
-        <p className="mt-2 break-words border-b-2 border-leaf pb-2 font-serif text-3xl font-semibold print:mx-auto print:max-w-md">
-          {name}
-        </p>
-        <p className="mt-6 text-sm text-muted print:mt-4">has completed the video</p>
-        <p className="mt-2 break-words text-lg font-semibold leading-snug">{videoTitle}</p>
-        <p className="mt-1 text-sm text-muted">by {creator}</p>
-        <dl className="mt-8 grid grid-cols-1 gap-4 border-t border-line pt-6 text-center print:mt-5 print:grid-cols-3 print:pt-4 sm:grid-cols-3">
-          <div>
-            <dt className="text-xs uppercase tracking-wide text-muted">Score</dt>
-            <dd className="mt-1 font-mono text-lg font-semibold">
-              {score} / {total}
-            </dd>
+    <div className="certificate-sheet mx-auto max-w-3xl">
+      <div className="certificate-card relative border border-ink bg-white p-1.5">
+        <div className="certificate-inner border border-line px-6 py-8 sm:px-10 print:px-8 print:py-6">
+          <div className="flex items-start justify-between gap-4">
+            <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted">
+              CertifyVid · Verified assessment
+            </p>
+            <span
+              aria-hidden="true"
+              className="rotate-[-8deg] border-2 border-seal px-2 py-0.5 font-mono text-xs font-semibold uppercase tracking-[0.2em] text-seal"
+            >
+              Verified
+            </span>
           </div>
-          <div>
-            <dt className="text-xs uppercase tracking-wide text-muted">Date</dt>
-            <dd className="mt-1 text-sm font-semibold">{issuedAt}</dd>
-          </div>
-          <div>
-            <dt className="text-xs uppercase tracking-wide text-muted">Verify ID</dt>
-            <dd className="mt-1 font-mono text-sm font-semibold">{verifyId}</dd>
-          </div>
-        </dl>
-        <div className="mt-8 flex items-center justify-center gap-4 border-t border-line pt-6 print:mt-5 print:pt-4">
-          {qrUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={qrUrl} alt={`QR code to verify certificate ${verifyId}`} width={96} height={96} className="print:h-20 print:w-20" />
-          ) : (
-            <div className="flex h-24 w-24 items-center justify-center border border-line font-mono text-[10px] text-muted">
-              {verifyId}
-            </div>
-          )}
-          <p className="text-left text-sm text-muted">
-            Verify at
-            <br />
-            <Link href={verifyUrl} className="break-all font-mono text-xs text-leaf underline">
-              {verifyUrl.replace("https://", "")}
-            </Link>
+          <h2 className="mt-5 font-serif text-4xl leading-tight sm:text-5xl print:text-4xl">
+            Certificate of Completion
+          </h2>
+          <p className="mt-8 text-sm text-muted print:mt-5">This is to certify that</p>
+          <p className="mt-1 break-words border-b border-ink pb-2 font-serif text-3xl font-semibold sm:text-4xl print:text-3xl">
+            {name}
           </p>
+          <p className="mt-6 text-sm text-muted print:mt-4">has completed the video</p>
+          <p className="mt-1 break-words text-lg font-semibold leading-snug">{videoTitle}</p>
+          <p className="mt-1 text-sm text-muted">by {creator}</p>
+          <div className="mt-8 flex flex-wrap items-end justify-between gap-6 border-t border-line pt-6 print:mt-5 print:pt-4">
+            <dl className="grid grid-cols-3 gap-6 sm:gap-10">
+              <div>
+                <dt className="text-xs uppercase tracking-wide text-muted">Score</dt>
+                <dd className="mt-1 font-mono text-lg font-semibold">
+                  {score} / {total}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs uppercase tracking-wide text-muted">Date</dt>
+                <dd className="mt-1 text-sm font-semibold">{issuedAt}</dd>
+              </div>
+              <div>
+                <dt className="text-xs uppercase tracking-wide text-muted">Verify ID</dt>
+                <dd className="mt-1 font-mono text-sm font-semibold">{verifyId}</dd>
+              </div>
+            </dl>
+            <div className="flex items-center gap-4">
+              {qrUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={qrUrl} alt={`QR code to verify certificate ${verifyId}`} width={96} height={96} className="print:h-20 print:w-20" />
+              ) : (
+                <div className="flex h-24 w-24 items-center justify-center border border-line font-mono text-[10px] text-muted">
+                  {verifyId}
+                </div>
+              )}
+              <p className="text-sm text-muted">
+                Verify at
+                <br />
+                <Link href={verifyUrl} className="break-all font-mono text-xs text-ink underline decoration-seal decoration-2 underline-offset-2">
+                  {verifyUrl.replace("https://", "")}
+                </Link>
+              </p>
+            </div>
+          </div>
         </div>
       </div>
       <div className="mt-6 flex flex-col items-center justify-center gap-3 print:hidden sm:flex-row">
@@ -100,14 +108,14 @@ export default function CertificateCard({
               href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(verifyUrl)}`}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex min-h-11 items-center rounded-full bg-leaf px-6 py-3 text-sm font-medium text-white hover:bg-leaf-dark"
+              className="inline-flex min-h-11 items-center rounded-[3px] bg-ink px-6 py-3 text-sm font-medium text-white hover:bg-seal-dark"
             >
               Share on LinkedIn
             </a>
             <button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex min-h-11 items-center rounded-full border border-ink bg-white px-6 py-3 text-sm font-medium hover:bg-cream-dark"
+              className="inline-flex min-h-11 items-center rounded-[3px] border border-ink bg-white px-6 py-3 text-sm font-medium hover:bg-paper-2"
             >
               Download PDF
             </button>
@@ -115,7 +123,7 @@ export default function CertificateCard({
         ) : (
           <Link
             href="/#overview"
-            className="inline-flex min-h-11 items-center rounded-full bg-leaf px-6 py-3 text-sm font-medium text-white hover:bg-leaf-dark"
+            className="inline-flex min-h-11 items-center rounded-[3px] bg-ink px-6 py-3 text-sm font-medium text-white hover:bg-seal-dark"
           >
             Earn your own certificate
           </Link>
@@ -123,12 +131,12 @@ export default function CertificateCard({
         <button
           type="button"
           onClick={copyLink}
-          className="inline-flex min-h-11 items-center rounded-full border border-ink bg-white px-6 py-3 text-sm font-medium hover:bg-cream-dark"
+          className="inline-flex min-h-11 items-center rounded-[3px] border border-ink bg-white px-6 py-3 text-sm font-medium hover:bg-paper-2"
         >
           {copied ? "Link copied" : "Copy verification link"}
         </button>
       </div>
-      <p className="mt-4 text-center text-xs text-muted print:mt-3">
+      <p className="mt-4 text-xs text-muted print:mt-3">
         This certificate confirms completion of a timed assessment on this video. It is not an accredited qualification.
       </p>
     </div>

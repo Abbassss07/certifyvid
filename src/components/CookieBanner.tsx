@@ -41,13 +41,13 @@ export default function CookieBanner() {
     <div
       role="region"
       aria-label="Cookie consent"
-      className="fixed inset-x-0 bottom-0 z-50 print:hidden border-t border-line bg-white shadow-[0_-4px_24px_rgba(0,0,0,0.08)]"
+      className="fixed inset-x-0 bottom-0 z-50 print:hidden border-t-2 border-ink bg-white"
     >
       <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <p className="text-sm leading-relaxed text-ink-soft">
           We use only essential cookies, to keep you signed in and save your watch progress. No advertising or
           tracking cookies.{" "}
-          <Link href="/cookies" className="font-medium text-leaf underline">
+          <Link href="/cookies" className="font-medium text-ink underline decoration-seal decoration-2 underline-offset-2">
             Cookie policy
           </Link>
         </p>
@@ -55,7 +55,7 @@ export default function CookieBanner() {
           <button
             type="button"
             onClick={() => choose("accepted")}
-            className="inline-flex min-h-11 items-center rounded-full bg-leaf px-6 text-sm font-medium text-white hover:bg-leaf-dark"
+            className="inline-flex min-h-11 items-center rounded-[3px] bg-ink px-6 text-sm font-medium text-white hover:bg-seal-dark"
           >
             OK
           </button>

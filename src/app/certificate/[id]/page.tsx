@@ -42,7 +42,7 @@ export default async function CertificatePage({
   if (!admin) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
-        <h1 className="font-serif text-3xl">Certificate not available yet</h1>
+        <h1 className="font-display text-3xl font-semibold">Certificate not available yet</h1>
         <p className="mt-4 leading-relaxed text-ink-soft">
           Certificate verification is temporarily unavailable. Please try again later.
         </p>
@@ -56,7 +56,8 @@ export default async function CertificatePage({
   const qr = await qrDataUrl(verifyUrl);
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 print:m-0 print:max-w-none print:p-0 sm:px-6">
-      <h1 className="text-center text-sm font-semibold tracking-[0.2em] text-leaf print:hidden">Passed, your certificate</h1>
+      <h1 className="mx-auto max-w-3xl font-display text-5xl font-semibold print:hidden">Passed<span className="text-seal">.</span></h1>
+      <p className="mx-auto mt-3 max-w-3xl text-ink-soft print:hidden">Your certificate is on record. Share the verification link, or download the PDF.</p>
       <div className="mt-6 print:m-0">
         <CertificateCard
           name={data.name}

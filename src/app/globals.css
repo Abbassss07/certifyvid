@@ -1,20 +1,30 @@
 @import "tailwindcss";
 
+/*
+  CertifyVid design system: a verification registry, not a SaaS template.
+  Paper white, ink black, hairline rules, tabular mono data, and one
+  vermilion "seal" accent used the way an examination board uses a stamp:
+  sparingly, and only where something is being certified or acted on.
+  Colour values are OKLCH-derived; hex equivalents are noted for contrast
+  checks (seal on white 5.8:1, muted on white 5.8:1, ink-soft 10.3:1).
+*/
 @theme {
-  --color-cream: #faf8f1;
-  --color-cream-dark: #f3efe6;
-  --color-ink: #141414;
-  --color-ink-soft: #3d3a36;
-  --color-muted: #6f6a62;
-  --color-leaf: #166534;
-  --color-leaf-dark: #14532d;
-  --color-leaf-light: #dcfce7;
-  --color-line: #e4ded2;
-  --color-danger: #b91c1c;
-  --color-danger-light: #fef2f2;
-  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --color-paper: oklch(99% 0.002 90); /* #fcfcfa */
+  --color-paper-2: oklch(95% 0.004 90); /* #f0efe9 tinted surface; documents use white */
+  --color-ink: oklch(16% 0.003 90); /* #121210 */
+  --color-ink-soft: oklch(33% 0.005 90); /* #4a4842 */
+  --color-muted: oklch(46% 0.006 90); /* #6b6860 */
+  --color-seal: oklch(47% 0.16 35); /* #b5341c stamp vermilion, seal/focus/timer only */
+  --color-seal-dark: oklch(40% 0.14 35); /* #962a14 */
+  --color-seal-light: oklch(95.5% 0.018 40); /* #fbeee8 */
+  --color-line: oklch(90.5% 0.004 90); /* #e2e0d9 */
+  --color-line-strong: oklch(78% 0.004 90); /* #bdbdb6 */
+  --color-danger: oklch(38% 0.13 25); /* #8f1d1d */
+  --color-danger-light: oklch(96% 0.018 25); /* #fbf0ef */
+  --font-sans: var(--font-franklin), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-franklin), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-newsreader), Georgia, serif;
-  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+  --font-mono: var(--font-plex-mono), ui-monospace, "SF Mono", monospace;
 }
 
 html {
@@ -35,18 +45,32 @@ html {
 
 /* One visible keyboard focus style everywhere. */
 :focus-visible {
-  outline: 3px solid var(--color-leaf);
+  outline: 3px solid var(--color-seal);
   outline-offset: 2px;
 }
 
 body {
-  background: var(--color-cream);
+  background: var(--color-paper);
   color: var(--color-ink);
   font-family: var(--font-sans);
+  font-feature-settings: "cv11", "ss01";
+  text-rendering: optimizeLegibility;
+}
+
+/* Display type is tight grotesk, never serif. Headings set in
+   font-display get registry-tight tracking automatically. */
+.font-display {
+  letter-spacing: -0.03em;
+  font-feature-settings: "tnum" off;
+}
+
+/* Data (IDs, scores, timers, counts) is always tabular mono. */
+.font-mono {
+  font-variant-numeric: tabular-nums;
 }
 
 ::selection {
-  background: var(--color-leaf);
+  background: var(--color-seal);
   color: #ffffff;
 }
 
@@ -82,7 +106,7 @@ textarea {
 
   html,
   body {
-    background: var(--color-cream) !important;
+    background: var(--color-paper) !important;
   }
 
   body {
@@ -108,7 +132,7 @@ textarea {
     flex-direction: column;
     justify-content: center;
     overflow: hidden;
-    background: var(--color-cream);
+    background: var(--color-paper);
     page-break-inside: avoid;
     break-inside: avoid;
   }
@@ -117,8 +141,15 @@ textarea {
     flex: 1 1 auto;
     display: flex;
     flex-direction: column;
+    padding: 4mm !important;
+    box-shadow: none !important;
+  }
+
+  .certificate-inner {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
     justify-content: center;
     padding: 6mm 14mm !important;
-    box-shadow: none !important;
   }
 }

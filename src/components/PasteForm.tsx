@@ -126,12 +126,12 @@ export default function PasteForm() {
           required
           aria-describedby={error ? "youtube-url-hint youtube-url-error" : "youtube-url-hint"}
           aria-invalid={Boolean(error)}
-          className="min-h-11 min-w-0 flex-1 rounded-full border border-ink/30 bg-white px-5 py-3 text-base placeholder:text-muted focus:border-leaf"
+          className="min-h-11 min-w-0 flex-1 rounded-[3px] border border-line-strong bg-white px-4 py-3 text-base placeholder:text-muted focus:border-ink"
         />
         <button
           type="submit"
           disabled={loading}
-          className="inline-flex min-h-11 items-center justify-center rounded-full bg-leaf px-7 py-3 text-base font-medium text-white hover:bg-leaf-dark disabled:opacity-60"
+          className="inline-flex min-h-11 items-center justify-center rounded-[3px] bg-ink px-7 py-3 text-base font-medium text-white hover:bg-seal-dark disabled:opacity-60"
         >
           {loading
             ? "Checking video..."
@@ -144,7 +144,7 @@ export default function PasteForm() {
         Public teaching videos only, 10 minutes to 6 hours, with English captions. Shorts, music, gaming, comedy, and live streams are not eligible. You watch 80 percent before the test unlocks.
       </p>
       {error && (
-        <p id="youtube-url-error" role="alert" className="mt-3 rounded-xl bg-danger-light px-4 py-3 text-sm text-danger">
+        <p id="youtube-url-error" role="alert" className="mt-3 rounded-[3px] bg-danger-light px-4 py-3 text-sm text-danger">
           {error}
         </p>
       )}

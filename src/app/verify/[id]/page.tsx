@@ -56,7 +56,7 @@ export default async function VerifyIdPage({
   if (!admin) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
-        <h1 className="font-serif text-3xl">Verification is not available yet</h1>
+        <h1 className="font-display text-3xl font-semibold">Verification is not available yet</h1>
         <p className="mt-4 leading-relaxed text-ink-soft">
           Certificate verification is temporarily unavailable. Please try again later.
         </p>
@@ -92,8 +92,8 @@ export default async function VerifyIdPage({
   ];
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 print:m-0 print:max-w-none print:p-0 sm:px-6">
-      <h1 className="text-center font-semibold text-leaf print:hidden">Valid certificate</h1>
-      <p className="mt-2 text-center text-sm text-muted print:hidden">
+      <h1 className="mx-auto max-w-3xl font-display text-5xl font-semibold print:hidden">Verified<span className="text-seal">.</span></h1>
+      <p className="mx-auto mt-3 max-w-3xl text-ink-soft print:hidden">
         This certificate was issued by CertifyVid and matches the record on file.
       </p>
       <div className="mt-6 print:m-0">
@@ -114,8 +114,8 @@ export default async function VerifyIdPage({
           mode="verifier"
         />
       </div>
-      <section className="mx-auto mt-10 max-w-2xl rounded-2xl border border-line bg-white p-6 print:hidden">
-        <h2 className="font-serif text-2xl">How this certificate was earned</h2>
+      <section className="mx-auto mt-12 max-w-3xl border-t-2 border-ink pt-8 print:hidden">
+        <h2 className="font-display text-2xl font-semibold">How this certificate was earned</h2>
         <p className="mt-2 text-sm leading-relaxed text-muted">
           These are the rules the test was taken under. They are the same for
           every CertifyVid certificate.

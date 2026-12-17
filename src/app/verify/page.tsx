@@ -22,11 +22,11 @@ export default function VerifyPage() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
-      <h1 className="font-serif text-4xl">Verify a certificate</h1>
+      <h1 className="font-display text-4xl font-semibold">Verify a certificate</h1>
       <p className="mt-4 leading-relaxed text-ink-soft">
         Every CertifyVid certificate has a unique verification ID and a QR code. Enter the ID to check whether it is real.
       </p>
-      <form onSubmit={onSubmit} className="mt-8 rounded-2xl border border-line bg-white p-6">
+      <form onSubmit={onSubmit} className="mt-8 border-t-2 border-ink pt-6">
         <label htmlFor="verify-id" className="text-sm font-medium">
           Verification ID
         </label>
@@ -41,9 +41,9 @@ export default function VerifyPage() {
             required
             aria-describedby={error ? "verify-id-hint verify-id-error" : "verify-id-hint"}
             aria-invalid={Boolean(error)}
-            className="min-h-11 min-w-0 flex-1 rounded-full border border-ink/30 bg-white px-5 py-3 font-mono placeholder:text-muted focus:border-leaf"
+            className="min-h-11 min-w-0 flex-1 rounded-[3px] border border-line-strong bg-white px-4 py-3 font-mono placeholder:text-muted focus:border-ink"
           />
-          <button type="submit" className="inline-flex min-h-11 items-center justify-center rounded-full bg-leaf px-7 py-3 font-medium text-white hover:bg-leaf-dark">
+          <button type="submit" className="inline-flex min-h-11 items-center justify-center rounded-[3px] bg-ink px-7 py-3 font-medium text-white hover:bg-seal-dark">
             Verify
           </button>
         </div>
@@ -51,7 +51,7 @@ export default function VerifyPage() {
           The ID is printed on the certificate and in its QR code link, for example CV-8K2N4-1QX7P.
         </p>
         {error && (
-          <p id="verify-id-error" role="alert" className="mt-3 rounded-xl bg-danger-light px-4 py-3 text-sm text-danger">
+          <p id="verify-id-error" role="alert" className="mt-3 rounded-[3px] bg-danger-light px-4 py-3 text-sm text-danger">
             {error}
           </p>
         )}

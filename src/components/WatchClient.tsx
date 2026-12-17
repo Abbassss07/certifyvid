@@ -287,18 +287,18 @@ export default function WatchClient({
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-      <p className="text-sm font-semibold tracking-[0.2em] text-leaf">WATCH</p>
-      <h1 className="mt-3 font-serif text-3xl leading-tight sm:text-4xl">{video.title}</h1>
+      <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted">Watch · 80 percent to unlock the test</p>
+      <h1 className="mt-3 font-display text-3xl font-semibold leading-tight sm:text-4xl">{video.title}</h1>
       <p className="mt-2 text-muted">
         by {video.creator} · {formatTime(video.durationSeconds)}
       </p>
 
       {signedIn === false && (
-        <p role="status" className="mt-6 rounded-2xl border border-leaf bg-leaf-light px-5 py-4 text-sm leading-relaxed text-leaf-dark">
+        <p role="status" className="mt-6 rounded-none border border-ink bg-paper px-5 py-4 text-sm leading-relaxed text-ink">
           You are not signed in. Watch progress is saved only in this browser, and the test needs a Google account. Use Sign in with Google in the header to save progress to your account.
         </p>
       )}
-      <div className="relative mt-8 overflow-hidden rounded-2xl border border-line bg-black">
+      <div className="relative mt-8 overflow-hidden border border-ink bg-black">
         {!ready && (
           <p role="status" className="absolute inset-0 flex items-center justify-center px-6 text-center text-sm text-white">
             Loading the video player. If this stays blank, YouTube may be blocked on this network.
@@ -307,15 +307,15 @@ export default function WatchClient({
         <div id="yt-player" className="aspect-video w-full" />
       </div>
 
-      <div className="mt-6 rounded-2xl border border-line bg-white p-6">
+      <div className="mt-6 border-t-2 border-ink py-6">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <p className="font-semibold">
             Watched {formatTime(maxWatched)} of {formatTime(video.durationSeconds)}
           </p>
-          <p className="font-mono text-sm text-leaf">{Math.floor(progress * 100)}%</p>
+          <p className="font-mono text-sm text-ink-soft">{Math.floor(progress * 100)}%</p>
         </div>
         <div
-          className="mt-3 h-3 overflow-hidden rounded-full bg-cream-dark"
+          className="mt-3 h-1.5 overflow-hidden bg-paper-2"
           role="progressbar"
           aria-valuenow={Math.floor(progress * 100)}
           aria-valuemin={0}
@@ -323,7 +323,7 @@ export default function WatchClient({
           aria-label="Watch progress"
         >
           <div
-            className="h-full rounded-full bg-leaf transition-all"
+            className="h-full bg-ink transition-all"
             style={{ width: `${Math.min(100, progress * 100)}%` }}
           />
         </div>
@@ -334,12 +334,12 @@ export default function WatchClient({
           )}
         </p>
         {note && (
-          <p role="status" className="mt-3 rounded-xl bg-cream-dark px-4 py-3 text-sm">
+          <p role="status" className="mt-3 rounded-[3px] bg-paper-2 px-4 py-3 text-sm">
             {note}
           </p>
         )}
         {error && (
-          <p role="alert" className="mt-3 rounded-xl bg-danger-light px-4 py-3 text-sm text-danger">
+          <p role="alert" className="mt-3 rounded-[3px] bg-danger-light px-4 py-3 text-sm text-danger">
             {error}
           </p>
         )}
@@ -347,7 +347,7 @@ export default function WatchClient({
           type="button"
           onClick={startTest}
           disabled={!unlocked || generating}
-          className="mt-6 inline-flex min-h-11 items-center rounded-full bg-leaf px-7 py-3 font-medium text-white hover:bg-leaf-dark disabled:cursor-not-allowed disabled:opacity-50"
+          className="mt-6 inline-flex min-h-11 items-center rounded-[3px] bg-ink px-7 py-3 font-medium text-white hover:bg-seal-dark disabled:cursor-not-allowed disabled:opacity-50"
         >
           {generating
             ? "Generating questions..."

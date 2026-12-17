@@ -336,8 +336,8 @@ export default function TestClient({
   if (phase === "ready") {
     return (
       <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
-        <p className="text-sm font-semibold tracking-[0.2em] text-leaf">TEST</p>
-        <h1 className="mt-3 font-serif text-4xl">
+        <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted">Timed test</p>
+        <h1 className="mt-3 font-display text-4xl font-semibold">
           {isDemo ? "Demo test" : "Before you start"}
         </h1>
         <p className="mt-4 leading-relaxed text-ink-soft">
@@ -345,7 +345,7 @@ export default function TestClient({
             ? "This demo uses 5 sample questions with the real 25 second timer. Switching tabs ends the demo. It issues no certificate and uses no attempt."
             : "This is a timed, fullscreen test. Read the rules once, because there is no pause and no second chance inside a test."}
         </p>
-        <ul className="mt-8 space-y-3 rounded-2xl border border-line bg-white p-6 text-left">
+        <ul className="mt-8 space-y-3 border-t-2 border-ink py-6 text-left">
           <li>{isDemo ? "5 sample questions" : "20 questions"}, 25 seconds each, one at a time, no going back.</li>
           {!isDemo && <li>75 percent to pass, 15 out of 20. No negative marking.</li>}
           <li>{isDemo ? "Switching tabs ends the demo. The real test also requires fullscreen." : "Fullscreen is required. Switching tabs, minimising, leaving fullscreen, or opening developer tools is an instant fail."}</li>
@@ -355,7 +355,7 @@ export default function TestClient({
           {!isDemo && <li>1 attempt per video per 24 hours, max 3 tests per day.</li>}
         </ul>
         {!isDemo && !signedIn && (
-          <div role="alert" className="mt-6 rounded-xl bg-danger-light px-4 py-3 text-sm text-danger">
+          <div role="alert" className="mt-6 rounded-[3px] bg-danger-light px-4 py-3 text-sm text-danger">
             <p>Sign in with Google to start the real test. Your certificate name is locked to your account name.</p>
             <button
               type="button"
@@ -367,13 +367,13 @@ export default function TestClient({
                   options: { redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(`/test/${videoId}`)}` },
                 });
               }}
-              className="mt-3 inline-flex min-h-11 items-center rounded-full bg-leaf px-6 font-medium text-white hover:bg-leaf-dark"
+              className="mt-3 inline-flex min-h-11 items-center rounded-[3px] bg-ink px-6 font-medium text-white hover:bg-seal-dark"
             >
               Sign in with Google
             </button>
           </div>
         )}
-        <label className="mt-6 flex cursor-pointer items-start gap-3 rounded-2xl border border-line bg-white p-4 text-left">
+        <label className="mt-6 flex cursor-pointer items-start gap-3 border border-line-strong bg-white p-4 text-left">
           <input
             type="checkbox"
             checked={ack}
@@ -387,7 +387,7 @@ export default function TestClient({
           </span>
         </label>
         {error && (
-          <p role="alert" className="mt-4 rounded-xl bg-danger-light px-4 py-3 text-sm text-danger">
+          <p role="alert" className="mt-4 rounded-[3px] bg-danger-light px-4 py-3 text-sm text-danger">
             {error}
           </p>
         )}
@@ -396,7 +396,7 @@ export default function TestClient({
           onClick={startTest}
           disabled={!ack || (!isDemo && !signedIn)}
           aria-describedby="start-test-hint"
-          className="mt-6 inline-flex min-h-11 items-center rounded-full bg-leaf px-7 py-3 font-medium text-white hover:bg-leaf-dark disabled:cursor-not-allowed disabled:opacity-50"
+          className="mt-6 inline-flex min-h-11 items-center rounded-[3px] bg-ink px-7 py-3 font-medium text-white hover:bg-seal-dark disabled:cursor-not-allowed disabled:opacity-50"
         >
           Start test, fullscreen
         </button>
@@ -414,7 +414,7 @@ export default function TestClient({
   if (phase === "failed") {
     return (
       <div className="mx-auto max-w-3xl px-4 py-16 text-center sm:px-6">
-        <h1 className="font-serif text-4xl text-danger">Test failed</h1>
+        <h1 className="font-display text-4xl text-danger">Test failed</h1>
         <p className="mx-auto mt-4 max-w-xl leading-relaxed text-ink-soft">{failReason}</p>
         <p className="mt-4 text-ink-soft">
           {isDemo
@@ -422,10 +422,10 @@ export default function TestClient({
             : "This attempt is used. You can try this video again after 24 hours."}
         </p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <Link href="/profile" className="inline-flex min-h-11 items-center rounded-full bg-leaf px-6 py-3 font-medium text-white hover:bg-leaf-dark">
+          <Link href="/profile" className="inline-flex min-h-11 items-center rounded-[3px] bg-ink px-6 py-3 font-medium text-white hover:bg-seal-dark">
             Go to your profile
           </Link>
-          <Link href="/#overview" className="inline-flex min-h-11 items-center rounded-full border border-ink bg-white px-6 py-3 font-medium hover:bg-cream-dark">
+          <Link href="/#overview" className="inline-flex min-h-11 items-center rounded-[3px] border border-ink bg-white px-6 py-3 font-medium hover:bg-paper-2">
             Certify another video
           </Link>
         </div>
@@ -436,10 +436,10 @@ export default function TestClient({
   if (phase === "done" && result) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-16 text-center sm:px-6">
-        <h1 className="font-serif text-4xl">
+        <h1 className="font-display text-4xl font-semibold">
           {isDemo ? "Demo finished" : result.passed ? "You passed" : "Not this time"}
         </h1>
-        <p className="mt-4 font-mono text-3xl font-semibold text-leaf">
+        <p className="mt-4 font-mono text-3xl font-semibold text-ink">
           {result.score ?? 0} / {result.total}
         </p>
         <p className="mt-4 leading-relaxed text-ink-soft">
@@ -452,16 +452,16 @@ export default function TestClient({
         {result.certificateVerifyId && (
           <Link
             href={`/certificate/${result.certificateVerifyId}`}
-            className="mt-8 inline-block rounded-full bg-leaf px-6 py-3 font-medium text-white hover:bg-leaf-dark"
+            className="mt-8 inline-block rounded-[3px] bg-ink px-6 py-3 font-medium text-white hover:bg-seal-dark"
           >
             View your certificate
           </Link>
         )}
         <div className="mt-4 flex flex-wrap justify-center gap-3">
-          <Link href="/profile" className="inline-flex min-h-11 items-center rounded-full border border-ink bg-white px-6 py-3 font-medium hover:bg-cream-dark">
+          <Link href="/profile" className="inline-flex min-h-11 items-center rounded-[3px] border border-ink bg-white px-6 py-3 font-medium hover:bg-paper-2">
             Go to your profile
           </Link>
-          <Link href="/#overview" className="inline-flex min-h-11 items-center rounded-full border border-ink bg-white px-6 py-3 font-medium hover:bg-cream-dark">
+          <Link href="/#overview" className="inline-flex min-h-11 items-center rounded-[3px] border border-ink bg-white px-6 py-3 font-medium hover:bg-paper-2">
             Certify another video
           </Link>
         </div>
@@ -475,7 +475,7 @@ export default function TestClient({
   if (phase === "done" && !result) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-16 text-center sm:px-6">
-        <h1 className="font-serif text-4xl">Result not loaded yet</h1>
+        <h1 className="font-display text-4xl font-semibold">Result not loaded yet</h1>
         <p className="mx-auto mt-4 max-w-xl leading-relaxed text-ink-soft">
           {error || "Your answers are saved on the server. Load your result again."}
         </p>
@@ -491,12 +491,12 @@ export default function TestClient({
               setError("Still could not load the result. Check your connection and try again, or open your profile.");
             }
           }}
-          className="mt-8 inline-flex min-h-11 items-center rounded-full bg-leaf px-6 py-3 font-medium text-white hover:bg-leaf-dark"
+          className="mt-8 inline-flex min-h-11 items-center rounded-[3px] bg-ink px-6 py-3 font-medium text-white hover:bg-seal-dark"
         >
           Load my result
         </button>
         <div className="mt-4">
-          <Link href="/profile" className="inline-flex min-h-11 items-center rounded-full border border-ink bg-white px-6 py-3 font-medium hover:bg-cream-dark">
+          <Link href="/profile" className="inline-flex min-h-11 items-center rounded-[3px] border border-ink bg-white px-6 py-3 font-medium hover:bg-paper-2">
             Go to your profile
           </Link>
         </div>
@@ -512,8 +512,8 @@ export default function TestClient({
             Question {shownIndex + 1} of {total}
           </p>
           <p
-            className={`flex h-16 w-16 items-center justify-center rounded-full border-2 font-mono text-2xl ${
-              remaining <= 5 ? "border-danger font-bold text-danger" : "border-leaf font-semibold text-leaf"
+            className={`flex h-16 min-w-20 items-center justify-center border-2 px-3 font-mono text-3xl ${
+              remaining <= 5 ? "border-seal font-bold text-seal" : "border-ink font-semibold text-ink"
             }`}
             aria-hidden="true"
           >
@@ -523,17 +523,16 @@ export default function TestClient({
             {remaining === 10 || remaining === 5 ? `${remaining} seconds left for this question.` : ""}
           </span>
         </div>
-        <div className="mt-4 h-2 overflow-hidden rounded-full bg-cream-dark" role="progressbar" aria-valuenow={shownIndex + 1} aria-valuemin={1} aria-valuemax={total} aria-label="Test progress">
-          <div
-            className="h-full bg-leaf transition-all"
-            style={{ width: `${((shownIndex + 1) / total) * 100}%` }}
-          />
+        <div className="mt-4 flex gap-1" role="progressbar" aria-valuenow={shownIndex + 1} aria-valuemin={1} aria-valuemax={total} aria-label="Test progress">
+          {Array.from({ length: total }).map((_, i) => (
+            <span key={i} aria-hidden="true" className={`h-1.5 flex-1 ${i <= shownIndex ? "bg-ink" : "bg-line"}`} />
+          ))}
         </div>
-        <div className="mt-8 rounded-2xl border border-line bg-white p-6 sm:p-8">
+        <div className="mt-8 border-t-2 border-ink bg-white py-6 sm:py-8">
           <h1 ref={questionHeadingRef} tabIndex={-1} className="text-2xl font-semibold leading-snug">{shownQuestion.question}</h1>
           <p className="mt-3 text-sm text-muted">Pick one answer, then tap Next question. If time runs out, your selected answer is submitted. No selection counts as wrong. Keys A to D or 1 to 4 also select.</p>
           {error && (
-            <p role="alert" className="mt-4 rounded-xl bg-danger-light px-4 py-3 text-sm text-danger">
+            <p role="alert" className="mt-4 rounded-[3px] bg-danger-light px-4 py-3 text-sm text-danger">
               {error} Tap Next question again to retry. The server timer keeps running.
             </p>
           )}
@@ -544,13 +543,13 @@ export default function TestClient({
                 type="button"
                 aria-pressed={selected === i}
                 onClick={() => setSelected(i)}
-                className={`flex min-h-11 w-full items-center gap-3 rounded-xl border px-4 py-3 text-left ${
+                className={`flex min-h-11 w-full items-center gap-3 rounded-[3px] border px-4 py-3 text-left ${
                   selected === i
-                    ? "border-leaf bg-leaf-light"
-                    : "border-line bg-white hover:border-leaf"
+                    ? "border-ink bg-paper"
+                    : "border-line bg-white hover:border-ink"
                 }`}
               >
-                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-current font-mono text-sm">
+                <span className={`flex h-7 w-7 shrink-0 items-center justify-center border font-mono text-sm font-semibold ${selected === i ? "border-ink bg-ink text-white" : "border-line-strong text-ink-soft"}`}>
                   {String.fromCharCode(65 + i)}
                 </span>
                 <span>{option}</span>
@@ -561,7 +560,7 @@ export default function TestClient({
             type="button"
             onClick={() => void submitAnswer(selected ?? 0)}
             disabled={selected === null || submitting}
-            className="mt-6 inline-flex min-h-11 items-center rounded-full bg-leaf px-7 py-3 font-medium text-white hover:bg-leaf-dark disabled:cursor-not-allowed disabled:opacity-50"
+            className="mt-6 inline-flex min-h-11 items-center rounded-[3px] bg-ink px-7 py-3 font-medium text-white hover:bg-seal-dark disabled:cursor-not-allowed disabled:opacity-50"
           >
             {submitting ? "Saving..." : shownIndex + 1 === total ? "Finish test" : "Next question"}
           </button>

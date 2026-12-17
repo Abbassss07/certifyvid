@@ -3,10 +3,10 @@ import CookieSettingsButton from "@/components/CookieSettingsButton";
 
 export default function Footer() {
   return (
-    <footer className="border-t border-line bg-cream-dark/60 print:hidden">
+    <footer className="border-t-2 border-ink bg-paper print:hidden">
       <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-10 sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <div>
-          <p className="font-bold">CertifyVid</p>
+          <p className="font-display text-lg font-bold">CertifyVid<span className="text-seal">.</span></p>
           <p className="mt-1 text-sm text-muted">
             Your YouTube learning, verified. Not affiliated with YouTube or Google.
           </p>
