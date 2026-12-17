@@ -212,7 +212,7 @@ export default function ProfilePage() {
                     aria-valuenow={pct}
                     aria-valuemin={0}
                     aria-valuemax={100}
-                    aria-label="Watch progress"
+                    aria-label={`Watch progress for ${video.title}`}
                   >
                     <div className="h-full bg-ink" style={{ width: `${pct}%` }} />
                   </div>
@@ -253,8 +253,8 @@ export default function ProfilePage() {
         <ul className="mt-6 border-t border-line">
           {certs.map((c) => (
             <li key={c.verify_id} className="flex flex-wrap items-center justify-between gap-4 border-b border-line py-5">
-              <div>
-                <p className="font-semibold">{c.video_title}</p>
+              <div className="min-w-0">
+                <p className="break-words font-semibold">{c.video_title}</p>
                 <p className="text-sm text-muted">
                   by {c.creator} · {c.score} / {c.total} ·{" "}
                   {new Date(c.issued_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}

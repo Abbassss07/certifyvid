@@ -136,8 +136,8 @@ export default function CertificateCard({
           {copied ? "Link copied" : "Copy verification link"}
         </button>
       </div>
-      <p className="mt-4 text-xs text-muted print:mt-3">
-        This certificate confirms completion of a timed assessment on this video. It is not an accredited qualification.
+      <p className="mt-4 text-[13px] text-ink-soft print:mt-3">
+        Self-issued record of a CertifyVid timed test. Not an accredited qualification, and not issued or endorsed by YouTube or the video creator.
       </p>
     </div>
   );

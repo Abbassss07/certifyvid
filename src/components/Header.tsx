@@ -62,7 +62,7 @@ export default function Header() {
     <header className="sticky top-0 z-40 border-b border-line bg-paper print:hidden">
       <div className="mx-auto flex min-h-16 max-w-6xl items-center gap-2 px-4 py-2 sm:gap-4 sm:px-6">
         <Link href="/" aria-label="CertifyVid home" className="flex min-h-11 shrink-0 items-center gap-2 rounded-[3px] pr-1">
-          <span aria-hidden="true" className="relative flex h-9 w-9 items-center justify-center bg-ink font-display text-lg font-bold text-white">C<span className="absolute bottom-1 right-1 h-1.5 w-1.5 bg-seal" /></span>
+          <span aria-hidden="true" className="relative flex h-9 w-9 items-center justify-center bg-ink font-display text-lg font-bold text-white">C<span className="absolute bottom-1 right-1 h-2 w-2 bg-seal" /></span>
           <span className="font-display text-lg font-bold sm:text-xl">CertifyVid</span>
         </Link>
         <nav aria-label="Sections" className="hidden flex-1 items-center gap-1 xl:flex">
@@ -73,7 +73,7 @@ export default function Header() {
           ))}
         </nav>
         <div className="ml-auto flex shrink-0 items-center gap-2">
-          <Link href="/verify" aria-current={pathname === "/verify" ? "page" : undefined} className="inline-flex min-h-11 items-center rounded-[3px] border border-ink/30 bg-white px-3 text-sm font-medium hover:border-ink sm:px-4">
+          <Link href="/verify" aria-current={pathname === "/verify" ? "page" : undefined} className="inline-flex min-h-11 items-center rounded-[3px] border border-ink/50 bg-white px-3 text-sm font-medium hover:border-ink sm:px-4">
             <span className="sm:hidden">Verify</span>
             <span className="hidden sm:inline">Verify a certificate</span>
           </Link>

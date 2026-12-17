@@ -120,13 +120,13 @@ export default function PasteForm() {
           type="text"
           inputMode="url"
           autoComplete="off"
-          placeholder="https://www.youtube.com/watch?v=..."
+          placeholder="youtube.com/watch?v=..."
           value={url}
           onChange={(e) => setUrl(e.target.value)}
           required
           aria-describedby={error ? "youtube-url-hint youtube-url-error" : "youtube-url-hint"}
           aria-invalid={Boolean(error)}
-          className="min-h-11 min-w-0 flex-1 rounded-[3px] border border-line-strong bg-white px-4 py-3 text-base placeholder:text-muted focus:border-ink"
+          className="min-h-11 min-w-0 flex-1 rounded-[3px] border border-ink/50 bg-white px-4 py-3 text-base placeholder:text-muted focus:border-ink"
         />
         <button
           type="submit"
@@ -140,7 +140,7 @@ export default function PasteForm() {
               : "Check video"}
         </button>
       </div>
-      <p id="youtube-url-hint" className="mt-3 text-sm text-muted">
+      <p id="youtube-url-hint" className="mt-3 text-sm leading-relaxed text-ink-soft">
         Public teaching videos only, 10 minutes to 6 hours, with English captions. Shorts, music, gaming, comedy, and live streams are not eligible. You watch 80 percent before the test unlocks.
       </p>
       {error && (

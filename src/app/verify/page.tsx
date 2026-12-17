@@ -24,7 +24,7 @@ export default function VerifyPage() {
     <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
       <h1 className="font-display text-4xl font-semibold">Verify a certificate</h1>
       <p className="mt-4 leading-relaxed text-ink-soft">
-        Every CertifyVid certificate has a unique verification ID and a QR code. Enter the ID to check whether it is real.
+        Every CertifyVid certificate has a unique verification ID and a QR code. Enter the ID to check it against the record on file.
       </p>
       <form onSubmit={onSubmit} className="mt-8 border-t-2 border-ink pt-6">
         <label htmlFor="verify-id" className="text-sm font-medium">
@@ -35,13 +35,16 @@ export default function VerifyPage() {
             id="verify-id"
             type="text"
             autoComplete="off"
+            autoCapitalize="characters"
+            autoCorrect="off"
+            spellCheck={false}
             placeholder="CV-8K2N4-1QX7P"
             value={id}
             onChange={(e) => setId(e.target.value)}
             required
             aria-describedby={error ? "verify-id-hint verify-id-error" : "verify-id-hint"}
             aria-invalid={Boolean(error)}
-            className="min-h-11 min-w-0 flex-1 rounded-[3px] border border-line-strong bg-white px-4 py-3 font-mono placeholder:text-muted focus:border-ink"
+            className="min-h-11 min-w-0 flex-1 rounded-[3px] border border-ink/50 bg-white px-4 py-3 font-mono text-base placeholder:text-muted focus:border-ink"
           />
           <button type="submit" className="inline-flex min-h-11 items-center justify-center rounded-[3px] bg-ink px-7 py-3 font-medium text-white hover:bg-seal-dark">
             Verify
@@ -56,6 +59,19 @@ export default function VerifyPage() {
           </p>
         )}
       </form>
+      <section className="mt-12 border-t border-line pt-8">
+        <h2 className="font-display text-2xl font-semibold">What a result shows</h2>
+        <dl className="mt-4 divide-y divide-line">
+          <div className="grid gap-1 py-3 sm:grid-cols-[200px_1fr]">
+            <dt className="font-semibold">It shows</dt>
+            <dd className="text-ink-soft">The name, video, creator, score, and date on the record, and the rules the test was taken under.</dd>
+          </div>
+          <div className="grid gap-1 py-3 sm:grid-cols-[200px_1fr]">
+            <dt className="font-semibold">It does not show</dt>
+            <dd className="text-ink-soft">An accredited qualification. CertifyVid certificates are self-issued records of a timed test. They are not issued or endorsed by YouTube or the video creator.</dd>
+          </div>
+        </dl>
+      </section>
     </div>
   );
 }

@@ -43,8 +43,8 @@ export default function CookieBanner() {
       aria-label="Cookie consent"
       className="fixed inset-x-0 bottom-0 z-50 print:hidden border-t-2 border-ink bg-white"
     >
-      <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-        <p className="text-sm leading-relaxed text-ink-soft">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+        <p className="text-[13px] leading-snug text-ink-soft sm:text-sm">
           We use only essential cookies, to keep you signed in and save your watch progress. No advertising or
           tracking cookies.{" "}
           <Link href="/cookies" className="font-medium text-ink underline decoration-seal decoration-2 underline-offset-2">

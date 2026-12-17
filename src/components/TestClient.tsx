@@ -378,7 +378,7 @@ export default function TestClient({
             type="checkbox"
             checked={ack}
             onChange={(e) => setAck(e.target.checked)}
-            className="mt-1 h-5 w-5 accent-[#166534]"
+            className="mt-0.5 h-5 w-5 shrink-0 accent-[#121210]"
           />
           <span>
             {isDemo
@@ -546,13 +546,13 @@ export default function TestClient({
                 className={`flex min-h-11 w-full items-center gap-3 rounded-[3px] border px-4 py-3 text-left ${
                   selected === i
                     ? "border-ink bg-paper"
-                    : "border-line bg-white hover:border-ink"
+                    : "border-ink/40 bg-white hover:border-ink"
                 }`}
               >
                 <span className={`flex h-7 w-7 shrink-0 items-center justify-center border font-mono text-sm font-semibold ${selected === i ? "border-ink bg-ink text-white" : "border-line-strong text-ink-soft"}`}>
                   {String.fromCharCode(65 + i)}
                 </span>
-                <span>{option}</span>
+                <span className="min-w-0 break-words">{option}</span>
               </button>
             ))}
           </div>

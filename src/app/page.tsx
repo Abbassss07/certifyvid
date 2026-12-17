@@ -1,10 +1,11 @@
 import Link from "next/link";
 import PasteForm from "@/components/PasteForm";
 import { RULES, formatSeconds } from "@/lib/rules";
+import { qrDataUrl } from "@/lib/types";
 
 const LEDGER = [
   { value: "25 sec", label: "per question, timed on the server" },
-  { value: "20 of 40", label: "questions drawn at random for each test" },
+  { value: "20 of 40", label: "questions drawn at random" },
   { value: "75% to pass", label: "15 out of 20, no negative marking" },
   { value: "1 attempt", label: "per video per 24 hours" },
 ];
@@ -53,7 +54,8 @@ const FAQ: [string, string][] = [
 
 /* The specimen record: shows the payoff as a document stub, clearly
    labelled so no example data reads as a real certificate. */
-function SpecimenRecord() {
+async function SpecimenRecord() {
+  const qr = await qrDataUrl("https://certifyvid.vercel.app/verify");
   return (
     <figure className="relative border border-ink bg-white">
       <div className="flex items-center justify-between border-b border-line px-5 py-3">
@@ -93,21 +95,11 @@ function SpecimenRecord() {
               certifyvid.vercel.app/verify
             </dd>
           </div>
-          <div
-            aria-hidden="true"
-            className="flex h-16 w-16 shrink-0 items-center justify-center border border-line font-mono text-[9px] uppercase tracking-widest text-muted"
-          >
-            QR
-          </div>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={qr} alt="" width={64} height={64} className="h-16 w-16 shrink-0" />
         </div>
       </dl>
-      <span
-        aria-hidden="true"
-        className="absolute -right-2 bottom-16 rotate-[-8deg] border-2 border-seal px-2 py-0.5 font-mono text-xs font-semibold uppercase tracking-[0.2em] text-seal"
-      >
-        Verified
-      </span>
-      <figcaption className="border-t border-line px-5 py-3 text-xs leading-relaxed text-muted">
+      <figcaption className="border-t border-line px-5 py-3 text-[13px] leading-relaxed text-ink-soft">
         Specimen only. Your record carries your Google account name, the real
         video and creator, your score, the date, and a QR code anyone can scan.
       </figcaption>
@@ -134,7 +126,7 @@ export default function Home() {
             </p>
             <div className="mt-10 border-t-2 border-ink pt-6">
               <PasteForm />
-              <div className="mt-5 grid gap-3 text-sm leading-relaxed text-muted sm:grid-cols-2">
+              <div className="mt-5 grid max-w-xl gap-3 text-sm leading-relaxed text-ink-soft">
                 <p>
                   Sign in is with Google only, and your certificate name comes
                   from your Google account.
@@ -185,7 +177,7 @@ export default function Home() {
           {STEPS.map((s) => (
             <li
               key={s.n}
-              className="grid gap-2 border-b border-line py-6 sm:grid-cols-[64px_1fr_auto] sm:gap-6"
+              className="grid gap-2 border-b border-line py-6 sm:grid-cols-[48px_minmax(0,640px)_160px] sm:gap-6"
             >
               <span className="font-mono text-sm font-semibold text-muted">{s.n}</span>
               <div className="max-w-2xl">
@@ -330,6 +322,20 @@ export default function Home() {
                 <p className="mt-5 leading-relaxed text-ink-soft">
                   completed the video and passed the timed assessment.
                 </p>
+                <dl className="mt-6 grid gap-4 sm:grid-cols-3">
+                  <div>
+                    <dt className="text-xs uppercase tracking-wide text-muted">Video</dt>
+                    <dd className="mt-1 font-medium leading-snug">The teaching video you finished</dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs uppercase tracking-wide text-muted">Creator</dt>
+                    <dd className="mt-1 font-medium leading-snug">The channel that made it</dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs uppercase tracking-wide text-muted">Date issued</dt>
+                    <dd className="mt-1 font-mono font-semibold">On your pass</dd>
+                  </div>
+                </dl>
                 <dl className="mt-8 grid grid-cols-3 gap-4 border-t border-line pt-5">
                   <div>
                     <dt className="text-xs uppercase tracking-wide text-muted">Score</dt>
@@ -345,13 +351,7 @@ export default function Home() {
                   </div>
                 </dl>
               </div>
-              <span
-                aria-hidden="true"
-                className="absolute bottom-10 right-6 rotate-[-8deg] border-2 border-seal px-2 py-0.5 font-mono text-xs font-semibold uppercase tracking-[0.2em] text-seal"
-              >
-                Verified
-              </span>
-              <figcaption className="px-2 pb-1 pt-3 text-xs text-muted">
+              <figcaption className="px-2 pb-1 pt-3 text-[13px] text-ink-soft">
                 Specimen. Not a real certificate, and not an accredited
                 qualification.
               </figcaption>
