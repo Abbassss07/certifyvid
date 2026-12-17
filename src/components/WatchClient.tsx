@@ -71,6 +71,7 @@ export default function WatchClient({
   const [generating, setGenerating] = useState(false);
   const [error, setError] = useState("");
   const [note, setNote] = useState("");
+  const [signedIn, setSignedIn] = useState<boolean | null>(null);
 
   const storageKey = `certifyvid:watch:${video.videoId}`;
   const progress = video.durationSeconds > 0 ? maxWatched / video.durationSeconds : 0;
@@ -83,11 +84,11 @@ export default function WatchClient({
    * value than the last one the server confirmed.
    */
   const saveToServer = useCallback(
-    async (seconds: number, keepalive = false) => {
-      if (seconds <= lastSavedServerRef.current) return;
+    async (seconds: number, keepalive = false): Promise<number | null> => {
+      if (seconds <= lastSavedServerRef.current) return lastSavedServerRef.current;
       try {
         const token = await getAccessToken();
-        if (!token) return;
+        if (!token) return null;
         const res = await fetch("/api/watch/progress", {
           method: "POST",
           headers: {
@@ -97,13 +98,16 @@ export default function WatchClient({
           body: JSON.stringify({ videoId: video.videoId, maxWatchedSeconds: Math.floor(seconds) }),
           keepalive,
         });
-        if (!res.ok) return;
+        if (!res.ok) return null;
         const data = (await res.json().catch(() => ({}))) as { maxWatchedSeconds?: number };
         if (typeof data.maxWatchedSeconds === "number") {
           lastSavedServerRef.current = data.maxWatchedSeconds;
+          return data.maxWatchedSeconds;
         }
+        return null;
       } catch {
         // Offline or server error: localStorage still has it, retry later.
+        return null;
       }
     },
     [video.videoId],
@@ -126,6 +130,7 @@ export default function WatchClient({
     (async () => {
       try {
         const token = await getAccessToken();
+        if (!cancelled) setSignedIn(Boolean(token));
         if (!token || cancelled) return;
         const res = await fetch(
           `/api/watch/progress?videoId=${encodeURIComponent(video.videoId)}`,
@@ -217,6 +222,12 @@ export default function WatchClient({
   }, [ready, storageKey, saveToServer]);
 
   useEffect(() => {
+    if (!note) return;
+    const timer = window.setTimeout(() => setNote(""), 6000);
+    return () => window.clearTimeout(timer);
+  }, [note]);
+
+  useEffect(() => {
     const onVisibility = () => {
       if (document.hidden) {
         playerRef.current?.pauseVideo();
@@ -238,6 +249,15 @@ export default function WatchClient({
 
   const startTest = useCallback(async () => {
     setError("");
+    // Flush the final watch progress first, so the server gate and the
+    // screen agree. A stale save used to strand users at a 403.
+    const saved = await saveToServer(maxWatchedRef.current);
+    if (saved !== null && saved < video.durationSeconds * RULES.watchRequired) {
+      setError(
+        "Your watch progress is still saving to your account. Keep watching for a few seconds, then tap Continue to the test again.",
+      );
+      return;
+    }
     if (!questionsReady) {
       setGenerating(true);
       try {
@@ -263,7 +283,7 @@ export default function WatchClient({
       }
     }
     router.push(`/test/${video.videoId}`);
-  }, [questionsReady, router, video.videoId]);
+  }, [questionsReady, router, video.videoId, video.durationSeconds, saveToServer]);
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
@@ -273,7 +293,17 @@ export default function WatchClient({
         by {video.creator} · {formatTime(video.durationSeconds)}
       </p>
 
-      <div className="mt-8 overflow-hidden rounded-2xl border border-line bg-black">
+      {signedIn === false && (
+        <p role="status" className="mt-6 rounded-2xl border border-leaf bg-leaf-light px-5 py-4 text-sm leading-relaxed text-leaf-dark">
+          You are not signed in. Watch progress is saved only in this browser, and the test needs a Google account. Use Sign in with Google in the header to save progress to your account.
+        </p>
+      )}
+      <div className="relative mt-8 overflow-hidden rounded-2xl border border-line bg-black">
+        {!ready && (
+          <p role="status" className="absolute inset-0 flex items-center justify-center px-6 text-center text-sm text-white">
+            Loading the video player. If this stays blank, YouTube may be blocked on this network.
+          </p>
+        )}
         <div id="yt-player" className="aspect-video w-full" />
       </div>
 
@@ -299,6 +329,9 @@ export default function WatchClient({
         </div>
         <p className="mt-3 text-sm text-muted">
           You need {Math.round(RULES.watchRequired * 100)}% to unlock the test. Speed up to {RULES.maxPlaybackRate}x counts in full. Skipping forward does not count, and hiding this tab pauses the player.
+          {!unlocked && (
+            <> About {Math.max(1, Math.ceil((video.durationSeconds * RULES.watchRequired - maxWatched) / 60))} more minutes of watching to go, half that at 2x.</>
+          )}
         </p>
         {note && (
           <p role="status" className="mt-3 rounded-xl bg-cream-dark px-4 py-3 text-sm">
@@ -314,17 +347,27 @@ export default function WatchClient({
           type="button"
           onClick={startTest}
           disabled={!unlocked || generating}
-          className="mt-6 rounded-full bg-leaf px-7 py-3 font-medium text-white hover:bg-leaf-dark disabled:cursor-not-allowed disabled:opacity-50"
+          className="mt-6 inline-flex min-h-11 items-center rounded-full bg-leaf px-7 py-3 font-medium text-white hover:bg-leaf-dark disabled:cursor-not-allowed disabled:opacity-50"
         >
           {generating
             ? "Generating questions..."
             : unlocked
-              ? "Start test, fullscreen"
+              ? "Continue to the test"
               : `Watch ${Math.round(RULES.watchRequired * 100)}% to unlock the test`}
         </button>
         {!unlocked && (
           <p className="mt-3 text-sm text-muted">
             Current time: {formatTime(current)}. The test unlocks at {formatTime(video.durationSeconds * RULES.watchRequired)} watched.
+          </p>
+        )}
+        {generating && (
+          <p role="status" className="mt-3 text-sm text-muted">
+            Questions are being generated from the captions. This can take up to a minute. Keep this tab open.
+          </p>
+        )}
+        {unlocked && !generating && (
+          <p className="mt-3 text-sm text-muted">
+            Next you will see the test rules and confirm them before the timer starts. Nothing is timed yet.
           </p>
         )}
       </div>

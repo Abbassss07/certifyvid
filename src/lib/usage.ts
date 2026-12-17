@@ -27,8 +27,12 @@ async function countSince(
     .eq("kind", kind)
     .gte("created_at", sinceIso);
   if (userId) query = query.eq("user_id", userId);
-  const { count } = await query;
-  return count ?? 0;
+  const { count, error } = await query;
+  if (error || count === null) {
+    console.error("countSince", error);
+    return Number.POSITIVE_INFINITY;
+  }
+  return count;
 }
 
 /**

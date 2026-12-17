@@ -55,7 +55,7 @@ export default function CookieBanner() {
           <button
             type="button"
             onClick={() => choose("accepted")}
-            className="rounded-full bg-leaf px-5 py-2 text-sm font-medium text-white hover:bg-leaf-dark"
+            className="inline-flex min-h-11 items-center rounded-full bg-leaf px-6 text-sm font-medium text-white hover:bg-leaf-dark"
           >
             OK
           </button>

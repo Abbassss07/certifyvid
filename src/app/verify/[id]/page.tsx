@@ -92,7 +92,7 @@ export default async function VerifyIdPage({
   ];
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 print:m-0 print:max-w-none print:p-0 sm:px-6">
-      <p className="text-center font-semibold text-leaf print:hidden">VALID CERTIFICATE</p>
+      <h1 className="text-center font-semibold text-leaf print:hidden">Valid certificate</h1>
       <p className="mt-2 text-center text-sm text-muted print:hidden">
         This certificate was issued by CertifyVid and matches the record on file.
       </p>
@@ -111,6 +111,7 @@ export default async function VerifyIdPage({
           verifyId={data.verify_id}
           verifyUrl={verifyUrl}
           qrUrl={qr || undefined}
+          mode="verifier"
         />
       </div>
       <section className="mx-auto mt-10 max-w-2xl rounded-2xl border border-line bg-white p-6 print:hidden">

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import WatchClient, { type WatchVideo } from "@/components/WatchClient";
 import { fetchVideoMeta, checkEligibility } from "@/lib/youtube";
@@ -6,6 +7,12 @@ import { RULES } from "@/lib/rules";
 import { VIDEO_ID_PATTERN } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
+
+export const metadata = {
+  title: "Watch and unlock the test, CertifyVid",
+  description:
+    "Watch 80 percent of the video, speed up to 2x, then take the timed test.",
+};
 
 export default async function WatchPage({
   params,
@@ -47,8 +54,16 @@ export default async function WatchPage({
         <h1 className="font-serif text-3xl">This video is not eligible</h1>
         <p className="mt-4 leading-relaxed text-ink-soft">{ineligible}</p>
         <p className="mt-4 leading-relaxed text-ink-soft">
-          Videos must be public, 10 minutes to 6 hours, with captions.
+          Videos must be public teaching videos, 10 minutes to 6 hours, with captions. Shorts, music, vlogs, and live streams are not eligible.
         </p>
+        <div className="mt-8 flex flex-wrap gap-3">
+          <Link href="/#overview" className="inline-flex min-h-11 items-center rounded-full bg-leaf px-6 py-3 font-medium text-white hover:bg-leaf-dark">
+            Try another video
+          </Link>
+          <Link href="/" className="inline-flex min-h-11 items-center rounded-full border border-ink bg-white px-6 py-3 font-medium hover:bg-cream-dark">
+            Back to home
+          </Link>
+        </div>
       </div>
     );
   }

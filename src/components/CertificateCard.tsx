@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 
 export interface CertificateCardProps {
@@ -12,6 +13,8 @@ export interface CertificateCardProps {
   verifyId: string;
   verifyUrl: string;
   qrUrl?: string;
+  /** owner: share/download. verifier: copy link and earn your own. */
+  mode?: "owner" | "verifier";
 }
 
 export default function CertificateCard({
@@ -24,7 +27,18 @@ export default function CertificateCard({
   verifyId,
   verifyUrl,
   qrUrl,
+  mode = "owner",
 }: CertificateCardProps) {
+  const [copied, setCopied] = useState(false);
+  async function copyLink() {
+    try {
+      await navigator.clipboard.writeText(verifyUrl);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2500);
+    } catch {
+      setCopied(false);
+    }
+  }
   return (
     <div className="certificate-sheet mx-auto max-w-2xl">
       <div className="certificate-card rounded-2xl border-2 border-leaf bg-white px-6 py-10 text-center shadow-sm sm:px-12">
@@ -39,13 +53,13 @@ export default function CertificateCard({
         </h2>
         <div className="mx-auto mt-5 h-px w-24 bg-leaf print:mt-3" />
         <p className="mt-6 text-sm text-muted print:mt-4">This is to certify that</p>
-        <p className="mt-2 border-b-2 border-leaf pb-2 font-serif text-3xl font-semibold print:mx-auto print:max-w-md">
+        <p className="mt-2 break-words border-b-2 border-leaf pb-2 font-serif text-3xl font-semibold print:mx-auto print:max-w-md">
           {name}
         </p>
         <p className="mt-6 text-sm text-muted print:mt-4">has completed the video</p>
-        <p className="mt-2 text-lg font-semibold leading-snug">{videoTitle}</p>
+        <p className="mt-2 break-words text-lg font-semibold leading-snug">{videoTitle}</p>
         <p className="mt-1 text-sm text-muted">by {creator}</p>
-        <dl className="mt-8 grid grid-cols-3 gap-4 border-t border-line pt-6 text-center print:mt-5 print:pt-4">
+        <dl className="mt-8 grid grid-cols-1 gap-4 border-t border-line pt-6 text-center print:mt-5 print:grid-cols-3 print:pt-4 sm:grid-cols-3">
           <div>
             <dt className="text-xs uppercase tracking-wide text-muted">Score</dt>
             <dd className="mt-1 font-mono text-lg font-semibold">
@@ -73,27 +87,45 @@ export default function CertificateCard({
           <p className="text-left text-sm text-muted">
             Verify at
             <br />
-            <Link href={verifyUrl} className="font-mono text-xs text-leaf underline">
+            <Link href={verifyUrl} className="break-all font-mono text-xs text-leaf underline">
               {verifyUrl.replace("https://", "")}
             </Link>
           </p>
         </div>
       </div>
       <div className="mt-6 flex flex-col items-center justify-center gap-3 print:hidden sm:flex-row">
-        <a
-          href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(verifyUrl)}`}
-          target="_blank"
-          rel="noreferrer"
-          className="rounded-full bg-leaf px-6 py-3 text-sm font-medium text-white hover:bg-leaf-dark"
-        >
-          Share on LinkedIn
-        </a>
+        {mode === "owner" ? (
+          <>
+            <a
+              href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(verifyUrl)}`}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex min-h-11 items-center rounded-full bg-leaf px-6 py-3 text-sm font-medium text-white hover:bg-leaf-dark"
+            >
+              Share on LinkedIn
+            </a>
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="inline-flex min-h-11 items-center rounded-full border border-ink bg-white px-6 py-3 text-sm font-medium hover:bg-cream-dark"
+            >
+              Download PDF
+            </button>
+          </>
+        ) : (
+          <Link
+            href="/#overview"
+            className="inline-flex min-h-11 items-center rounded-full bg-leaf px-6 py-3 text-sm font-medium text-white hover:bg-leaf-dark"
+          >
+            Earn your own certificate
+          </Link>
+        )}
         <button
           type="button"
-          onClick={() => window.print()}
-          className="rounded-full border border-ink bg-white px-6 py-3 text-sm font-medium hover:bg-cream-dark"
+          onClick={copyLink}
+          className="inline-flex min-h-11 items-center rounded-full border border-ink bg-white px-6 py-3 text-sm font-medium hover:bg-cream-dark"
         >
-          Download PDF
+          {copied ? "Link copied" : "Copy verification link"}
         </button>
       </div>
       <p className="mt-4 text-center text-xs text-muted print:mt-3">

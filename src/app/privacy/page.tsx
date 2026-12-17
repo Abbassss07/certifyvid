@@ -16,12 +16,12 @@ export default function PrivacyPage() {
 
       <h2 className="mt-10 font-serif text-2xl">What we collect</h2>
       <p className="mt-3 leading-relaxed text-ink-soft">
-        When you sign in with Google, we receive your name and email address from your Google account. When you use the site, we also store your watch progress, your test attempts and answers, the certificates you earn, and the YouTube video IDs you submit.
+        When you sign in with Google, we receive your name and email address from your Google account. When you use the site, we also store your watch progress, your test attempts and answers, the certificates you earn, and the YouTube video IDs you submit. For a submitted video we also store its caption transcript until its test questions have been generated, then the stored transcript is cleared.
       </p>
 
       <h2 className="mt-10 font-serif text-2xl">Where your data is stored</h2>
       <p className="mt-3 leading-relaxed text-ink-soft">
-        Your data is stored in Supabase, in the ap-south-1 region, and is protected by the access rules of your account. Only you can see your watch progress and test attempts. Your certificates are public by design, as explained below.
+        Your data is stored in Supabase, in the ap-south-1 region, and is protected by the access rules of your account. Only you can see your watch progress, and test answers and scores for unfinished or failed-by-rule attempts are not shown back to you. Your certificates are public by design, as explained below.
       </p>
 
       <h2 className="mt-10 font-serif text-2xl">What we send to third parties</h2>

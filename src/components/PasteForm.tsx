@@ -1,19 +1,75 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { extractVideoId } from "@/lib/youtube";
-import { getAccessToken } from "@/lib/supabase-client";
+import { getAccessToken, getSupabaseBrowser } from "@/lib/supabase-client";
 
 export default function PasteForm() {
   const router = useRouter();
   const [url, setUrl] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [signedIn, setSignedIn] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      const auth = new URLSearchParams(window.location.search).get("auth");
+      if (auth === "failed") {
+        setError("Sign-in did not complete. Try Sign in with Google again.");
+      } else if (auth === "setup-needed") {
+        setError("Sign-in is temporarily unavailable. Please try again later.");
+      }
+      try {
+        const saved = sessionStorage.getItem("certifyvid:pending-url");
+        if (saved) setUrl(saved);
+      } catch {
+        // Private mode, ignore.
+      }
+    }, 0);
+    const client = getSupabaseBrowser();
+    if (!client) {
+      const t2 = window.setTimeout(() => setSignedIn(false), 0);
+      return () => {
+        window.clearTimeout(timer);
+        window.clearTimeout(t2);
+      };
+    }
+    client.auth.getSession().then(({ data }) => setSignedIn(Boolean(data.session)));
+    const { data: listener } = client.auth.onAuthStateChange((_e, session) =>
+      setSignedIn(Boolean(session)),
+    );
+    return () => {
+      window.clearTimeout(timer);
+      listener.subscription.unsubscribe();
+    };
+  }, []);
+
+  async function signIn() {
+    const client = getSupabaseBrowser();
+    if (!client) return;
+    try {
+      if (url.trim()) sessionStorage.setItem("certifyvid:pending-url", url.trim());
+    } catch {
+      // Private mode, ignore.
+    }
+    await client.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: `${window.location.origin}/auth/callback` },
+    });
+  }
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
+    if (signedIn !== true) {
+      const existing = await getAccessToken();
+      if (!existing) {
+        await signIn();
+        return;
+      }
+      setSignedIn(true);
+    }
     const videoId = extractVideoId(url);
     if (!videoId) {
       setError("Paste a valid YouTube link, for example https://www.youtube.com/watch?v=...");
@@ -40,6 +96,11 @@ export default function PasteForm() {
         );
         return;
       }
+      try {
+        sessionStorage.removeItem("certifyvid:pending-url");
+      } catch {
+        // Ignore.
+      }
       router.push(`/watch/${videoId}`);
     } catch {
       setError("Could not reach the server. Check your connection and try again.");
@@ -51,33 +112,39 @@ export default function PasteForm() {
   return (
     <form onSubmit={onSubmit} className="w-full">
       <label htmlFor="youtube-url" className="text-sm font-medium">
-        YouTube URL
+        Paste a YouTube teaching video link
       </label>
       <div className="mt-2 flex flex-col gap-3 sm:flex-row">
         <input
           id="youtube-url"
-          type="url"
+          type="text"
           inputMode="url"
           autoComplete="off"
           placeholder="https://www.youtube.com/watch?v=..."
           value={url}
           onChange={(e) => setUrl(e.target.value)}
           required
-          className="min-w-0 flex-1 rounded-full border border-line bg-white px-5 py-3 text-base outline-none placeholder:text-muted focus:border-leaf focus:ring-2 focus:ring-leaf/20"
+          aria-describedby={error ? "youtube-url-hint youtube-url-error" : "youtube-url-hint"}
+          aria-invalid={Boolean(error)}
+          className="min-h-11 min-w-0 flex-1 rounded-full border border-ink/30 bg-white px-5 py-3 text-base placeholder:text-muted focus:border-leaf"
         />
         <button
           type="submit"
           disabled={loading}
-          className="rounded-full bg-leaf px-7 py-3 text-base font-medium text-white hover:bg-leaf-dark disabled:opacity-60"
+          className="inline-flex min-h-11 items-center justify-center rounded-full bg-leaf px-7 py-3 text-base font-medium text-white hover:bg-leaf-dark disabled:opacity-60"
         >
-          {loading ? "Checking video..." : "Check video"}
+          {loading
+            ? "Checking video..."
+            : signedIn === false
+              ? "Sign in with Google to start"
+              : "Check video"}
         </button>
       </div>
-      <p className="mt-3 text-sm text-muted">
-        Sign in with Google to start. 10 minutes to 6 hours only. The video must have captions, and you must watch 80 percent of it first.
+      <p id="youtube-url-hint" className="mt-3 text-sm text-muted">
+        Public teaching videos only, 10 minutes to 6 hours, with English captions. Shorts, music, gaming, comedy, and live streams are not eligible. You watch 80 percent before the test unlocks.
       </p>
       {error && (
-        <p role="alert" className="mt-3 rounded-xl bg-danger-light px-4 py-3 text-sm text-danger">
+        <p id="youtube-url-error" role="alert" className="mt-3 rounded-xl bg-danger-light px-4 py-3 text-sm text-danger">
           {error}
         </p>
       )}

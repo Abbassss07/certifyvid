@@ -51,6 +51,7 @@ export default function TestClient({
   const questionRef = useRef<TestQuestion | null>(null);
   const finishingRef = useRef(false);
   const submittingRef = useRef(false);
+  const questionHeadingRef = useRef<HTMLHeadingElement | null>(null);
 
   useEffect(() => {
     phaseRef.current = phase;
@@ -89,6 +90,7 @@ export default function TestClient({
         certificateVerifyId: string | null;
       } | null;
     } catch {
+      finishingRef.current = false;
       return null;
     }
   }
@@ -162,6 +164,23 @@ export default function TestClient({
     return () => window.removeEventListener("beforeunload", onBeforeUnload);
   }, [phase, isDemo]);
 
+  useEffect(() => {
+    if (phase === "testing") questionHeadingRef.current?.focus();
+  }, [phase, index, demoIndex]);
+
+  useEffect(() => {
+    if (phase !== "testing") return;
+    const onKey = (e: KeyboardEvent) => {
+      const key = e.key.toUpperCase();
+      const idx = ["A", "B", "C", "D"].indexOf(key);
+      const numIdx = ["1", "2", "3", "4"].indexOf(key);
+      const choice = idx >= 0 ? idx : numIdx;
+      if (choice >= 0) setSelected(choice);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [phase]);
+
   // Countdown from the server deadline. The server still decides lateness.
   useEffect(() => {
     if (phase !== "testing" || !deadline) return;
@@ -224,7 +243,12 @@ export default function TestClient({
         setSelected(null);
         if (data.done) {
           const finalResult = await finishReal("completed");
-          if (finalResult) setResult(finalResult);
+          if (finalResult && typeof finalResult.passed === "boolean") {
+            setResult(finalResult);
+          } else {
+            finishingRef.current = false;
+            setError("Your answers are saved, but the result could not be loaded.");
+          }
           setPhase("done");
         } else if (data.question && data.deadline) {
           setQuestion(data.question);
@@ -278,6 +302,9 @@ export default function TestClient({
       error?: string;
     };
     if (!res.ok || !data.attemptId || !data.question || !data.deadline) {
+      if (document.fullscreenElement) {
+        await document.exitFullscreen().catch(() => undefined);
+      }
       setError(data.error ?? "Could not start the test.");
       return;
     }
@@ -321,15 +348,30 @@ export default function TestClient({
         <ul className="mt-8 space-y-3 rounded-2xl border border-line bg-white p-6 text-left">
           <li>{isDemo ? "5 sample questions" : "20 questions"}, 25 seconds each, one at a time, no going back.</li>
           {!isDemo && <li>75 percent to pass, 15 out of 20. No negative marking.</li>}
-          <li>Fullscreen is required. Switching tabs, minimising, leaving fullscreen, or opening developer tools is an instant fail.</li>
+          <li>{isDemo ? "Switching tabs ends the demo. The real test also requires fullscreen." : "Fullscreen is required. Switching tabs, minimising, leaving fullscreen, or opening developer tools is an instant fail."}</li>
           <li>Copy, right-click, and text selection are disabled during the test.</li>
           <li>Refreshing or closing the page uses your attempt and counts as a fail. There is no resume.</li>
+          <li>On a phone, a call, notification shade, or screen lock can fail the test. Silence notifications first.</li>
           {!isDemo && <li>1 attempt per video per 24 hours, max 3 tests per day.</li>}
         </ul>
         {!isDemo && !signedIn && (
-          <p role="alert" className="mt-6 rounded-xl bg-danger-light px-4 py-3 text-sm text-danger">
-            Sign in with Google from the header to start the real test. Your certificate name is locked to your account name.
-          </p>
+          <div role="alert" className="mt-6 rounded-xl bg-danger-light px-4 py-3 text-sm text-danger">
+            <p>Sign in with Google to start the real test. Your certificate name is locked to your account name.</p>
+            <button
+              type="button"
+              onClick={async () => {
+                const client = getSupabaseBrowser();
+                if (!client) return;
+                await client.auth.signInWithOAuth({
+                  provider: "google",
+                  options: { redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(`/test/${videoId}`)}` },
+                });
+              }}
+              className="mt-3 inline-flex min-h-11 items-center rounded-full bg-leaf px-6 font-medium text-white hover:bg-leaf-dark"
+            >
+              Sign in with Google
+            </button>
+          </div>
         )}
         <label className="mt-6 flex cursor-pointer items-start gap-3 rounded-2xl border border-line bg-white p-4 text-left">
           <input
@@ -339,7 +381,9 @@ export default function TestClient({
             className="mt-1 h-5 w-5 accent-[#166534]"
           />
           <span>
-            I understand the rules above, and I understand that switching tabs or leaving fullscreen fails the test instantly.
+            {isDemo
+              ? "I understand the rules above, and I understand that switching tabs ends the demo."
+              : "I understand the rules above, and I understand that switching tabs or leaving fullscreen fails the test instantly."}
           </span>
         </label>
         {error && (
@@ -351,10 +395,18 @@ export default function TestClient({
           type="button"
           onClick={startTest}
           disabled={!ack || (!isDemo && !signedIn)}
-          className="mt-6 rounded-full bg-leaf px-7 py-3 font-medium text-white hover:bg-leaf-dark disabled:cursor-not-allowed disabled:opacity-50"
+          aria-describedby="start-test-hint"
+          className="mt-6 inline-flex min-h-11 items-center rounded-full bg-leaf px-7 py-3 font-medium text-white hover:bg-leaf-dark disabled:cursor-not-allowed disabled:opacity-50"
         >
           Start test, fullscreen
         </button>
+        <p id="start-test-hint" className="mt-3 text-sm text-muted">
+          {!ack
+            ? "Tick the box above to enable the start button. The timer starts only after you tap it."
+            : !isDemo && !signedIn
+              ? "Sign in with Google above to enable the start button."
+              : "The timer starts as soon as the first question appears."}
+        </p>
       </div>
     );
   }
@@ -369,9 +421,14 @@ export default function TestClient({
             ? "That was the demo, so nothing was used up. You can run it again any time."
             : "This attempt is used. You can try this video again after 24 hours."}
         </p>
-        <Link href="/" className="mt-8 inline-block rounded-full bg-leaf px-6 py-3 font-medium text-white hover:bg-leaf-dark">
-          Back to home
-        </Link>
+        <div className="mt-8 flex flex-wrap justify-center gap-3">
+          <Link href="/profile" className="inline-flex min-h-11 items-center rounded-full bg-leaf px-6 py-3 font-medium text-white hover:bg-leaf-dark">
+            Go to your profile
+          </Link>
+          <Link href="/#overview" className="inline-flex min-h-11 items-center rounded-full border border-ink bg-white px-6 py-3 font-medium hover:bg-cream-dark">
+            Certify another video
+          </Link>
+        </div>
       </div>
     );
   }
@@ -400,9 +457,47 @@ export default function TestClient({
             View your certificate
           </Link>
         )}
+        <div className="mt-4 flex flex-wrap justify-center gap-3">
+          <Link href="/profile" className="inline-flex min-h-11 items-center rounded-full border border-ink bg-white px-6 py-3 font-medium hover:bg-cream-dark">
+            Go to your profile
+          </Link>
+          <Link href="/#overview" className="inline-flex min-h-11 items-center rounded-full border border-ink bg-white px-6 py-3 font-medium hover:bg-cream-dark">
+            Certify another video
+          </Link>
+        </div>
+        {!isDemo && !result.passed && (
+          <p className="mt-4 text-sm text-muted">You can try this video again after 24 hours.</p>
+        )}
+      </div>
+    );
+  }
+
+  if (phase === "done" && !result) {
+    return (
+      <div className="mx-auto max-w-3xl px-4 py-16 text-center sm:px-6">
+        <h1 className="font-serif text-4xl">Result not loaded yet</h1>
+        <p className="mx-auto mt-4 max-w-xl leading-relaxed text-ink-soft">
+          {error || "Your answers are saved on the server. Load your result again."}
+        </p>
+        <button
+          type="button"
+          onClick={async () => {
+            const finalResult = await finishReal("completed");
+            if (finalResult && typeof finalResult.passed === "boolean") {
+              setResult(finalResult);
+              setError("");
+            } else {
+              finishingRef.current = false;
+              setError("Still could not load the result. Check your connection and try again, or open your profile.");
+            }
+          }}
+          className="mt-8 inline-flex min-h-11 items-center rounded-full bg-leaf px-6 py-3 font-medium text-white hover:bg-leaf-dark"
+        >
+          Load my result
+        </button>
         <div className="mt-4">
-          <Link href="/" className="inline-block rounded-full border border-ink px-6 py-3 font-medium hover:bg-cream-dark">
-            Back to home
+          <Link href="/profile" className="inline-flex min-h-11 items-center rounded-full border border-ink bg-white px-6 py-3 font-medium hover:bg-cream-dark">
+            Go to your profile
           </Link>
         </div>
       </div>
@@ -417,32 +512,39 @@ export default function TestClient({
             Question {shownIndex + 1} of {total}
           </p>
           <p
-            className={`flex h-16 w-16 items-center justify-center rounded-full border-2 font-mono text-2xl font-semibold ${
-              remaining <= 5 ? "border-danger text-danger" : "border-leaf text-leaf"
+            className={`flex h-16 w-16 items-center justify-center rounded-full border-2 font-mono text-2xl ${
+              remaining <= 5 ? "border-danger font-bold text-danger" : "border-leaf font-semibold text-leaf"
             }`}
-            aria-label={`${remaining} seconds left`}
+            aria-hidden="true"
           >
             {remaining}
           </p>
+          <span className="sr-only" role="status">
+            {remaining === 10 || remaining === 5 ? `${remaining} seconds left for this question.` : ""}
+          </span>
         </div>
-        <div className="mt-4 h-2 overflow-hidden rounded-full bg-cream-dark">
+        <div className="mt-4 h-2 overflow-hidden rounded-full bg-cream-dark" role="progressbar" aria-valuenow={shownIndex + 1} aria-valuemin={1} aria-valuemax={total} aria-label="Test progress">
           <div
             className="h-full bg-leaf transition-all"
             style={{ width: `${((shownIndex + 1) / total) * 100}%` }}
           />
         </div>
         <div className="mt-8 rounded-2xl border border-line bg-white p-6 sm:p-8">
-          <h1 className="text-2xl font-semibold leading-snug">{shownQuestion.question}</h1>
-          <p className="mt-3 text-sm text-muted">Select the best answer. Your answer is saved automatically.</p>
-          <div className="mt-6 space-y-3" role="radiogroup" aria-label="Answer options">
+          <h1 ref={questionHeadingRef} tabIndex={-1} className="text-2xl font-semibold leading-snug">{shownQuestion.question}</h1>
+          <p className="mt-3 text-sm text-muted">Pick one answer, then tap Next question. If time runs out, your selected answer is submitted. No selection counts as wrong. Keys A to D or 1 to 4 also select.</p>
+          {error && (
+            <p role="alert" className="mt-4 rounded-xl bg-danger-light px-4 py-3 text-sm text-danger">
+              {error} Tap Next question again to retry. The server timer keeps running.
+            </p>
+          )}
+          <div className="mt-6 space-y-3" role="group" aria-label="Answer options">
             {shownQuestion.options.map((option, i) => (
               <button
                 key={i}
                 type="button"
-                role="radio"
-                aria-checked={selected === i}
+                aria-pressed={selected === i}
                 onClick={() => setSelected(i)}
-                className={`flex w-full items-center gap-3 rounded-xl border px-4 py-3 text-left ${
+                className={`flex min-h-11 w-full items-center gap-3 rounded-xl border px-4 py-3 text-left ${
                   selected === i
                     ? "border-leaf bg-leaf-light"
                     : "border-line bg-white hover:border-leaf"
@@ -455,16 +557,11 @@ export default function TestClient({
               </button>
             ))}
           </div>
-          {error && (
-            <p role="alert" className="mt-4 rounded-xl bg-danger-light px-4 py-3 text-sm text-danger">
-              {error}
-            </p>
-          )}
           <button
             type="button"
             onClick={() => void submitAnswer(selected ?? 0)}
             disabled={selected === null || submitting}
-            className="mt-6 rounded-full bg-leaf px-7 py-3 font-medium text-white hover:bg-leaf-dark disabled:cursor-not-allowed disabled:opacity-50"
+            className="mt-6 inline-flex min-h-11 items-center rounded-full bg-leaf px-7 py-3 font-medium text-white hover:bg-leaf-dark disabled:cursor-not-allowed disabled:opacity-50"
           >
             {submitting ? "Saving..." : shownIndex + 1 === total ? "Finish test" : "Next question"}
           </button>

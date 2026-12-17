@@ -30,6 +30,7 @@ export const metadata: Metadata = {
     process.env.NEXT_PUBLIC_SITE_URL ?? "https://certifyvid.vercel.app",
   ),
   title: "CertifyVid, Your YouTube learning, verified.",
+  icons: { icon: "/icon.svg" },
   description:
     "Learn from YouTube. Get certified for it. Watch a video, pass a timed test, and earn a certificate anyone can verify.",
   openGraph: {
@@ -54,8 +55,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${archivo.variable} ${newsreader.variable} ${plexMono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col bg-cream text-ink">
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-leaf focus:px-5 focus:py-3 focus:font-medium focus:text-white"
+        >
+          Skip to content
+        </a>
         <Header />
-        <main className="flex-1">{children}</main>
+        <main id="main" className="flex-1">{children}</main>
         <Footer />
         <CookieBanner />
       </body>

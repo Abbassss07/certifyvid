@@ -2,10 +2,12 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { getSupabaseBrowser } from "@/lib/supabase-client";
 
 interface Cert {
   verify_id: string;
+  video_id: string;
   video_title: string;
   creator: string;
   score: number;
@@ -14,6 +16,7 @@ interface Cert {
 }
 
 interface InProgress {
+  video_id: string;
   max_watched_seconds: number;
   updated_at: string;
   videos: {
@@ -34,6 +37,7 @@ function formatClock(total: number): string {
 }
 
 export default function ProfilePage() {
+  const router = useRouter();
   const [loading, setLoading] = useState(() => getSupabaseBrowser() !== null);
   const [configured] = useState(() => getSupabaseBrowser() !== null);
   const [email, setEmail] = useState<string | null>(null);
@@ -62,24 +66,24 @@ export default function ProfilePage() {
       );
       const { data: certData, error: certError } = await client
         .from("certificates")
-        .select("verify_id, video_title, creator, score, total, issued_at")
+        .select("verify_id, video_id, video_title, creator, score, total, issued_at")
         .eq("user_id", session.user.id)
         .order("issued_at", { ascending: false });
       if (certError) {
-        setError("Could not load your certificates. Check the Supabase setup.");
+        setError("Your certificates could not be loaded. Check your connection and try again.");
       } else {
         setCerts((certData ?? []) as Cert[]);
       }
       // Videos started but not yet certified. Account-saved progress only;
       // progress saved only in this browser while signed out does not show here.
-      const certifiedTitles = new Set(((certData ?? []) as Cert[]).map((c) => c.video_title));
+      const certifiedVideoIds = new Set(((certData ?? []) as Cert[]).map((c) => c.video_id));
       const { data: progData } = await client
         .from("watch_progress")
-        .select("max_watched_seconds, updated_at, videos(youtube_id, title, creator, duration_seconds)")
+        .select("video_id, max_watched_seconds, updated_at, videos(youtube_id, title, creator, duration_seconds)")
         .eq("user_id", session.user.id)
         .order("updated_at", { ascending: false });
       const rows = ((progData ?? []) as unknown as InProgress[]).filter(
-        (row) => row.videos && row.max_watched_seconds > 0 && !certifiedTitles.has(row.videos.title),
+        (row) => row.videos && row.max_watched_seconds > 0 && !certifiedVideoIds.has(row.video_id),
       );
       setInProgress(rows);
       const { count } = await client
@@ -90,6 +94,14 @@ export default function ProfilePage() {
       setLoading(false);
     })();
   }, []);
+
+  async function signOut() {
+    const client = getSupabaseBrowser();
+    if (!client) return;
+    await client.auth.signOut();
+    router.push("/");
+    router.refresh();
+  }
 
   async function signIn() {
     const client = getSupabaseBrowser();
@@ -102,8 +114,9 @@ export default function ProfilePage() {
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
-        <p className="text-muted">Loading your profile...</p>
+      <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6" aria-busy="true">
+        <h1 className="font-serif text-4xl">Your profile</h1>
+        <p className="mt-4 text-muted" role="status">Loading your certificates and progress...</p>
       </div>
     );
   }
@@ -129,7 +142,7 @@ export default function ProfilePage() {
         <button
           type="button"
           onClick={signIn}
-          className="mt-6 rounded-full bg-leaf px-7 py-3 font-medium text-white hover:bg-leaf-dark"
+          className="mt-6 inline-flex min-h-11 items-center rounded-full bg-leaf px-7 py-3 font-medium text-white hover:bg-leaf-dark"
         >
           Sign in with Google
         </button>
@@ -143,14 +156,17 @@ export default function ProfilePage() {
       <div className="mt-8 grid gap-6 md:grid-cols-3">
         <div className="rounded-2xl border border-line bg-white p-6">
           <h2 className="font-semibold">Account</h2>
-          <p className="mt-3 text-lg font-semibold">{name}</p>
-          <p className="text-sm text-muted">{email}</p>
-          <p className="mt-3 text-sm text-muted">Google login only. Certificate names use your account name.</p>
+          <p className="mt-3 break-words text-lg font-semibold">{name}</p>
+          <p className="break-all text-sm text-muted">{email}</p>
+          <p className="mt-3 text-sm text-muted">Sign in is with Google only. Certificate names use your Google account name.</p>
+          <button type="button" onClick={signOut} className="mt-5 inline-flex min-h-11 items-center rounded-full border border-ink bg-white px-5 text-sm font-medium hover:bg-cream-dark">
+            Sign out
+          </button>
         </div>
         <div className="rounded-2xl border border-line bg-white p-6">
           <h2 className="font-semibold">Tests taken</h2>
           <p className="mt-3 font-mono text-4xl font-semibold text-leaf">{testsTaken}</p>
-          <p className="mt-1 text-sm text-muted">Max 3 tests per day, 1 attempt per video per 24 hours.</p>
+          <p className="mt-1 text-sm text-muted">Counts every test you started, passed or failed. Max 3 tests per day, 1 attempt per video per 24 hours.</p>
         </div>
         <div className="rounded-2xl border border-line bg-white p-6">
           <h2 className="font-semibold">Certificates earned</h2>
@@ -161,9 +177,10 @@ export default function ProfilePage() {
 
       <h2 className="mt-12 font-serif text-3xl">Continue watching</h2>
       {inProgress.length === 0 ? (
-        <p className="mt-4 leading-relaxed text-ink-soft">
-          No videos in progress. Paste a YouTube link on the home page to start one.
-        </p>
+        <div className="mt-4 rounded-2xl border border-line bg-white p-6">
+          <p className="leading-relaxed text-ink-soft">No videos in progress yet.</p>
+          <Link href="/#overview" className="mt-4 inline-flex min-h-11 items-center rounded-full bg-leaf px-6 py-3 font-medium text-white hover:bg-leaf-dark">Certify a video</Link>
+        </div>
       ) : (
         <ul className="mt-6 space-y-4">
           {inProgress.map((row) => {
@@ -204,10 +221,10 @@ export default function ProfilePage() {
                   </p>
                 </div>
                 <Link
-                  href={`/watch/${video.youtube_id}`}
-                  className="shrink-0 rounded-full bg-leaf px-5 py-2 text-center text-sm font-medium text-white hover:bg-leaf-dark"
+                  href={ready ? `/test/${video.youtube_id}` : `/watch/${video.youtube_id}`}
+                  className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-full bg-leaf px-5 py-2 text-center text-sm font-medium text-white hover:bg-leaf-dark"
                 >
-                  Continue watching
+                  {ready ? "Take the test" : "Continue watching"}
                 </Link>
               </li>
             );
@@ -217,14 +234,21 @@ export default function ProfilePage() {
 
       <h2 className="mt-12 font-serif text-3xl">My certificates</h2>
       {error && (
-        <p role="alert" className="mt-4 rounded-xl bg-danger-light px-4 py-3 text-sm text-danger">
-          {error}
-        </p>
+        <div role="alert" className="mt-4 rounded-xl bg-danger-light px-4 py-3 text-sm text-danger">
+          <p>{error}</p>
+          <button type="button" onClick={() => window.location.reload()} className="mt-3 inline-flex min-h-11 items-center rounded-full border border-danger bg-white px-5 font-medium text-danger">
+            Try again
+          </button>
+        </div>
       )}
       {certs.length === 0 ? (
-        <p className="mt-4 leading-relaxed text-ink-soft">
-          No certificates yet. Paste a YouTube link on the home page, watch 80 percent, and pass the test.
-        </p>
+        <div className="mt-4 rounded-2xl border border-line bg-white p-6">
+          <p className="leading-relaxed text-ink-soft">No certificates yet. Paste a teaching video, watch 80 percent, and pass the timed test.</p>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <Link href="/#overview" className="inline-flex min-h-11 items-center rounded-full bg-leaf px-6 py-3 font-medium text-white hover:bg-leaf-dark">Certify a video</Link>
+            <Link href="/test/demo" className="inline-flex min-h-11 items-center rounded-full border border-ink bg-white px-6 py-3 font-medium hover:bg-cream-dark">Try the demo test</Link>
+          </div>
+        </div>
       ) : (
         <ul className="mt-6 space-y-4">
           {certs.map((c) => (
@@ -239,7 +263,7 @@ export default function ProfilePage() {
               </div>
               <Link
                 href={`/certificate/${c.verify_id}`}
-                className="rounded-full bg-leaf px-5 py-2 text-sm font-medium text-white hover:bg-leaf-dark"
+                className="inline-flex min-h-11 items-center rounded-full bg-leaf px-5 py-2 text-sm font-medium text-white hover:bg-leaf-dark"
               >
                 View certificate
               </Link>

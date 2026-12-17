@@ -10,9 +10,11 @@ export default function VerifyPage() {
 
   function onSubmit(e: React.FormEvent) {
     e.preventDefault();
-    const value = id.trim().toUpperCase();
-    if (!value) {
-      setError("Enter a verification ID, for example CV-8K2N-41.");
+    const raw = id.trim().toUpperCase();
+    const match = raw.match(/CV-[A-Z0-9]{4,}-[A-Z0-9]{2,}/);
+    const value = match ? match[0] : raw.replace(/\s+/g, "");
+    if (!/^CV-[A-Z0-9]+-[A-Z0-9]+$/.test(value)) {
+      setError("That does not look like a verification ID. It looks like CV-8K2N4-1QX7P and is printed on the certificate. You can also paste the full verification link.");
       return;
     }
     router.push(`/verify/${encodeURIComponent(value)}`);
@@ -33,18 +35,23 @@ export default function VerifyPage() {
             id="verify-id"
             type="text"
             autoComplete="off"
-            placeholder="CV-8K2N-41"
+            placeholder="CV-8K2N4-1QX7P"
             value={id}
             onChange={(e) => setId(e.target.value)}
             required
-            className="min-w-0 flex-1 rounded-full border border-line bg-white px-5 py-3 font-mono outline-none placeholder:text-muted focus:border-leaf focus:ring-2 focus:ring-leaf/20"
+            aria-describedby={error ? "verify-id-hint verify-id-error" : "verify-id-hint"}
+            aria-invalid={Boolean(error)}
+            className="min-h-11 min-w-0 flex-1 rounded-full border border-ink/30 bg-white px-5 py-3 font-mono placeholder:text-muted focus:border-leaf"
           />
-          <button type="submit" className="rounded-full bg-leaf px-7 py-3 font-medium text-white hover:bg-leaf-dark">
+          <button type="submit" className="inline-flex min-h-11 items-center justify-center rounded-full bg-leaf px-7 py-3 font-medium text-white hover:bg-leaf-dark">
             Verify
           </button>
         </div>
+        <p id="verify-id-hint" className="mt-3 text-sm text-muted">
+          The ID is printed on the certificate and in its QR code link, for example CV-8K2N4-1QX7P.
+        </p>
         {error && (
-          <p role="alert" className="mt-3 rounded-xl bg-danger-light px-4 py-3 text-sm text-danger">
+          <p id="verify-id-error" role="alert" className="mt-3 rounded-xl bg-danger-light px-4 py-3 text-sm text-danger">
             {error}
           </p>
         )}

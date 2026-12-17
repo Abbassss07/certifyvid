@@ -55,7 +55,11 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({
         // No score for instant-fail or abandoned attempts: returning
         // it turned finish into an answer-key oracle.
-        score: attempt.fail_reason ? null : (attempt.score ?? 0),
+        score:
+          attempt.fail_reason ||
+          Object.keys(attempt.answers ?? {}).length < RULES.questionsPerTest
+            ? null
+            : (attempt.score ?? 0),
         total: RULES.questionsPerTest,
         passed: attempt.status === "passed",
         status: attempt.status,
@@ -91,7 +95,13 @@ export async function POST(req: NextRequest) {
         status,
         score,
         finished_at: now,
-        fail_reason: failedByRule ? (attemptExpired ? "abandoned" : reason) : null,
+        fail_reason: failedByRule
+          ? attemptExpired
+            ? "abandoned"
+            : reason
+          : !answeredAll
+            ? "incomplete"
+            : null,
       })
       .eq("id", attemptId)
       .eq("status", "in_progress")
