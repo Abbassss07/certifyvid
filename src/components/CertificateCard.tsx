@@ -41,17 +41,17 @@ export default function CertificateCard({
   }
   return (
     <div className="certificate-sheet mx-auto max-w-3xl">
-      <div className="certificate-card relative border border-ink bg-white p-1.5">
-        <div className="certificate-inner border border-line px-6 py-8 sm:px-10 print:px-8 print:py-6">
+      <div className="certificate-card poster-shadow relative overflow-hidden rounded-[18px] border-2 border-ink bg-white p-1.5 print:shadow-none">
+        <div aria-hidden="true" className="h-2.5 rounded-t-[12px] bg-cobalt" />
+        <div className="certificate-inner px-6 py-8 sm:px-10 print:px-8 print:py-6">
           <div className="flex items-start justify-between gap-4">
             <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted">
               CertifyVid · Verified assessment
             </p>
-            <span
-              aria-hidden="true"
-              className="rotate-[-8deg] border-2 border-seal px-2 py-0.5 font-mono text-xs font-semibold uppercase tracking-[0.2em] text-seal"
-            >
-              Verified
+            <span aria-hidden="true" className="stamp flex h-20 w-20 shrink-0 rotate-[-10deg] flex-col items-center justify-center text-center print:h-16 print:w-16">
+              <span className="font-mono text-[9px] font-bold uppercase tracking-[0.18em]">Verified</span>
+              <span className="text-xl font-extrabold leading-none">✓</span>
+              <span className="font-mono text-[8px] font-bold uppercase tracking-[0.18em]">CertifyVid</span>
             </span>
           </div>
           <h2 className="mt-5 font-serif text-4xl leading-tight sm:text-5xl print:text-4xl">
@@ -93,7 +93,7 @@ export default function CertificateCard({
               <p className="text-sm text-muted">
                 Verify at
                 <br />
-                <Link href={verifyUrl} className="break-all font-mono text-xs text-ink underline decoration-seal decoration-2 underline-offset-2">
+                <Link href={verifyUrl} className="break-all font-mono text-xs text-ink underline decoration-marker decoration-4 underline-offset-2">
                   {verifyUrl.replace("https://", "")}
                 </Link>
               </p>
@@ -108,14 +108,14 @@ export default function CertificateCard({
               href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(verifyUrl)}`}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex min-h-11 items-center rounded-[3px] bg-ink px-6 py-3 text-sm font-medium text-white hover:bg-seal-dark"
+              className="inline-flex min-h-11 items-center rounded-[10px] bg-ink px-6 py-3 text-sm font-medium text-white hover:bg-cobalt"
             >
               Share on LinkedIn
             </a>
             <button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex min-h-11 items-center rounded-[3px] border border-ink bg-white px-6 py-3 text-sm font-medium hover:bg-paper-2"
+              className="inline-flex min-h-11 items-center rounded-[10px] border border-ink bg-white px-6 py-3 text-sm font-medium hover:bg-paper-2"
             >
               Download PDF
             </button>
@@ -123,7 +123,7 @@ export default function CertificateCard({
         ) : (
           <Link
             href="/#overview"
-            className="inline-flex min-h-11 items-center rounded-[3px] bg-ink px-6 py-3 text-sm font-medium text-white hover:bg-seal-dark"
+            className="inline-flex min-h-11 items-center rounded-[10px] bg-ink px-6 py-3 text-sm font-medium text-white hover:bg-cobalt"
           >
             Earn your own certificate
           </Link>
@@ -131,7 +131,7 @@ export default function CertificateCard({
         <button
           type="button"
           onClick={copyLink}
-          className="inline-flex min-h-11 items-center rounded-[3px] border border-ink bg-white px-6 py-3 text-sm font-medium hover:bg-paper-2"
+          className="inline-flex min-h-11 items-center rounded-[10px] border border-ink bg-white px-6 py-3 text-sm font-medium hover:bg-paper-2"
         >
           {copied ? "Link copied" : "Copy verification link"}
         </button>

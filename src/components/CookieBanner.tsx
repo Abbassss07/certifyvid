@@ -41,7 +41,7 @@ export default function CookieBanner() {
     <div
       role="region"
       aria-label="Cookie consent"
-      className="fixed inset-x-0 bottom-0 z-50 print:hidden border-t-2 border-ink bg-white"
+      className="fixed inset-x-0 bottom-0 z-50 print:hidden border-t-4 border-cobalt bg-white"
     >
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
         <p className="text-[13px] leading-snug text-ink-soft sm:text-sm">
@@ -55,7 +55,7 @@ export default function CookieBanner() {
           <button
             type="button"
             onClick={() => choose("accepted")}
-            className="inline-flex min-h-11 items-center rounded-[3px] bg-ink px-6 text-sm font-medium text-white hover:bg-seal-dark"
+            className="inline-flex min-h-11 items-center rounded-[10px] bg-ink px-6 text-sm font-medium text-white hover:bg-cobalt"
           >
             OK
           </button>

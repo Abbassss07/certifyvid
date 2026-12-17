@@ -26,8 +26,14 @@ const STEPS = [
   {
     n: "03",
     title: "Pass the test",
-    text: "20 questions, 25 seconds each, one at a time. Switch tabs and the test fails instantly. Pass at 75 percent and the certificate is yours.",
+    text: "20 questions, 25 seconds each, one at a time. Switch tabs and the test fails instantly.",
     spec: "20 questions · 25s each",
+  },
+  {
+    n: "04",
+    title: "Get your certificate",
+    text: "Pass at 75 percent and the certificate is yours, with a QR code and public verification page anyone can check.",
+    spec: "75% to pass · QR + ID",
   },
 ];
 
@@ -57,18 +63,18 @@ const FAQ: [string, string][] = [
 async function SpecimenRecord() {
   const qr = await qrDataUrl("https://certifyvid.vercel.app/verify");
   return (
-    <figure className="relative border border-ink bg-white">
-      <div className="flex items-center justify-between border-b border-line px-5 py-3">
-        <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted">
-          Certificate record
+    <figure className="poster-shadow relative rotate-[-1.5deg] rounded-[18px] border-2 border-ink bg-white">
+      <div className="flex items-center justify-between rounded-t-[16px] bg-cobalt px-5 py-3 text-white">
+        <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em]">
+          Certificate of verified learning
         </span>
-        <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted">
+        <span className="rounded-full bg-marker px-2.5 py-0.5 font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-ink">
           Specimen
         </span>
       </div>
       <dl className="px-5 py-5">
         <dt className="text-xs uppercase tracking-wide text-muted">Issued to</dt>
-        <dd className="mt-1 font-serif text-3xl leading-tight">Your name here</dd>
+        <dd className="mt-1 font-display text-3xl font-extrabold tracking-tight">Your name here</dd>
         <dt className="mt-5 text-xs uppercase tracking-wide text-muted">Video</dt>
         <dd className="mt-1 font-medium leading-snug">
           The teaching video you finished
@@ -99,7 +105,12 @@ async function SpecimenRecord() {
           <img src={qr} alt="" width={64} height={64} className="h-16 w-16 shrink-0" />
         </div>
       </dl>
-      <figcaption className="border-t border-line px-5 py-3 text-[13px] leading-relaxed text-ink-soft">
+      <span aria-hidden="true" className="stamp absolute -bottom-8 -right-3 flex h-28 w-28 rotate-[-10deg] flex-col items-center justify-center text-center sm:-right-7">
+        <span className="font-mono text-[10px] font-bold uppercase tracking-[0.18em]">Specimen</span>
+        <span className="text-2xl font-extrabold leading-none">✓</span>
+        <span className="font-mono text-[9px] font-bold uppercase tracking-[0.18em]">CertifyVid</span>
+      </span>
+      <figcaption className="rounded-b-[16px] border-t border-line px-5 py-3 pr-24 text-[13px] leading-relaxed text-ink-soft">
         Specimen only. Your record carries your Google account name, the real
         video and creator, your score, the date, and a QR code anyone can scan.
       </figcaption>
@@ -110,11 +121,18 @@ async function SpecimenRecord() {
 export default function Home() {
   return (
     <div>
-      <section id="overview" className="mx-auto max-w-6xl scroll-mt-24 px-4 pt-14 sm:px-6 sm:pt-20">
+      <section id="overview" className="relative mx-auto max-w-6xl scroll-mt-24 px-4 pt-10 sm:px-6 sm:pt-14">
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-10">
-          <div className="lg:col-span-7">
-            <h1 className="max-w-2xl font-display text-5xl font-semibold leading-[0.98] sm:text-7xl">
-              Your YouTube learning, verified.
+          <div className="relative lg:col-span-7">
+            <div aria-hidden="true" className="mb-6 flex items-center gap-5">
+              <span className="dot-grid h-12 w-20" />
+              <span className="text-3xl font-extrabold leading-none text-seal">+</span>
+              <span className="h-2.5 w-24 bg-seal" />
+            </div>
+            <h1 className="max-w-2xl font-display text-[52px] font-extrabold leading-[0.95] tracking-[-0.03em] sm:text-7xl lg:text-[84px]">
+              Your YouTube learning,{" "}
+              <span className="marker-underline">verified</span>
+              <span className="text-seal">.</span>
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink-soft sm:text-xl">
               <strong className="font-semibold text-ink">
@@ -124,23 +142,18 @@ export default function Home() {
               learned in a timed test. Pass and you get a certificate anyone
               can verify.
             </p>
-            <div className="mt-10 border-t-2 border-ink pt-6">
+            <div className="mt-9">
               <PasteForm />
-              <div className="mt-5 grid max-w-xl gap-3 text-sm leading-relaxed text-ink-soft">
-                <p>
-                  Sign in is with Google only, and your certificate name comes
-                  from your Google account.
-                </p>
-                <p>
-                  A CertifyVid certificate is a verifiable record that you
-                  watched and passed. It is not an accredited qualification.
-                </p>
-              </div>
+              <p className="mt-5 max-w-xl text-sm leading-relaxed text-ink-soft">
+                Google sign-in only, and your certificate name comes from your
+                Google account. A CertifyVid certificate is a verifiable record
+                that you watched and passed. It is not an accredited qualification.
+              </p>
               <p className="mt-4 text-sm">
                 Not ready to sign in?{" "}
                 <Link
                   href="/test/demo"
-                  className="font-medium text-ink underline decoration-seal decoration-2 underline-offset-2"
+                  className="font-bold text-cobalt underline decoration-marker decoration-4 underline-offset-2"
                 >
                   Try the 5-question demo test
                 </Link>
@@ -148,57 +161,63 @@ export default function Home() {
               </p>
             </div>
           </div>
-          <div className="lg:col-span-5 lg:pt-2">
-            <SpecimenRecord />
+          <div className="relative lg:col-span-5">
+            <div aria-hidden="true" className="absolute -inset-x-4 -inset-y-4 overflow-hidden bg-cobalt [clip-path:polygon(6%_0,100%_0,100%_100%,0_100%,0_12%)] sm:-inset-x-8 lg:-right-[max(2rem,calc((100vw-72rem)/2))]">
+              <span className="absolute -right-20 -top-24 h-72 w-72 rounded-full bg-seal" />
+              <span className="dot-grid-white absolute right-10 top-24 h-20 w-32 opacity-70" />
+              <span className="absolute bottom-10 left-8 h-2.5 w-28 bg-seal" />
+              <span className="absolute bottom-24 right-8 text-3xl font-extrabold text-white">+</span>
+            </div>
+            <div className="relative px-2 py-6 sm:px-8">
+              <SpecimenRecord />
+            </div>
           </div>
         </div>
 
         <ul
-          className="mt-16 grid grid-cols-2 border-y border-line lg:grid-cols-4"
+          className="mt-20 grid grid-cols-2 overflow-hidden rounded-[20px] bg-ink text-white lg:grid-cols-4"
           aria-label="Test rules at a glance"
         >
           {LEDGER.map((s, i) => (
             <li
               key={s.label}
-              className={`py-5 pr-4 sm:px-5 ${i === 0 ? "sm:pl-0" : ""} ${i > 0 ? "border-l border-line" : ""} ${i === 2 ? "max-lg:border-l-0 max-lg:border-t max-lg:border-line" : ""} ${i === 3 ? "max-lg:border-t max-lg:border-line" : ""}`}
+              className={`px-5 py-6 ${i > 0 ? "border-l border-white/15" : ""} ${i === 2 ? "max-lg:border-l-0 max-lg:border-t max-lg:border-white/15" : ""} ${i === 3 ? "max-lg:border-t max-lg:border-white/15" : ""}`}
             >
-              <p className="font-mono text-2xl font-semibold">{s.value}</p>
-              <p className="mt-1 text-sm leading-snug text-muted">{s.label}</p>
+              <p className="font-mono text-2xl font-bold text-marker">{s.value}</p>
+              <p className="mt-1 text-sm leading-snug text-white/80">{s.label}</p>
             </li>
           ))}
         </ul>
       </section>
 
       <section id="how" className="mx-auto max-w-6xl scroll-mt-24 px-4 py-16 sm:px-6 sm:py-20">
-        <h2 className="font-display text-3xl font-semibold sm:text-4xl">
-          Watch. Test. Get certified.
+        <h2 className="font-display text-4xl font-extrabold tracking-tight sm:text-5xl">
+          Paste. Watch. Test. <span className="marker-underline">Certified.</span>
         </h2>
-        <ol className="mt-10 border-t-2 border-ink">
-          {STEPS.map((s) => (
-            <li
-              key={s.n}
-              className="grid gap-2 border-b border-line py-6 sm:grid-cols-[48px_minmax(0,640px)_160px] sm:gap-6"
-            >
-              <span className="font-mono text-sm font-semibold text-muted">{s.n}</span>
-              <div className="max-w-2xl">
-                <h3 className="font-display text-xl font-semibold">{s.title}</h3>
-                <p className="mt-1 leading-relaxed text-ink-soft">{s.text}</p>
-              </div>
-              <span className="font-mono text-sm text-ink-soft sm:pt-1 sm:text-right">
-                {s.spec}
+        <ol className="mt-10 grid gap-8 border-t-2 border-ink pt-8 sm:grid-cols-2 lg:grid-cols-4">
+          {STEPS.map((s, i) => (
+            <li key={s.n}>
+              <span
+                aria-hidden="true"
+                className={`flex h-11 w-11 items-center justify-center rounded-full font-display text-lg font-extrabold text-white ${["bg-ink", "bg-seal", "bg-cobalt", "bg-ink"][i]}`}
+              >
+                {i + 1}
               </span>
+              <h3 className="mt-4 font-display text-xl font-extrabold tracking-tight">{s.title}</h3>
+              <p className="mt-1.5 leading-relaxed text-ink-soft">{s.text}</p>
+              <p className="mt-3 font-mono text-[13px] font-semibold text-cobalt">{s.spec}</p>
             </li>
           ))}
         </ol>
       </section>
 
-      <section id="test" className="scroll-mt-24 bg-ink text-paper">
+      <section id="test" className="relative scroll-mt-24 overflow-hidden bg-cobalt text-white">
         <div className="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-2">
           <div>
-            <h2 className="font-display text-3xl font-semibold sm:text-4xl">
+            <h2 className="font-display text-4xl font-extrabold tracking-tight sm:text-5xl">
               Timed so answers come from you.
             </h2>
-            <p className="mt-4 max-w-xl leading-relaxed text-paper/80">
+            <p className="mt-4 max-w-xl leading-relaxed text-white/90">
               Every question has a 25 second server-side timer. That is long
               enough to read and answer honestly, and too short to type the
               question into a phone assistant. A second phone cannot be
@@ -208,18 +227,18 @@ export default function Home() {
             <div className="mt-8 flex flex-wrap gap-3">
               <Link
                 href="/test/demo"
-                className="inline-flex min-h-11 items-center rounded-[3px] bg-paper px-6 py-3 font-medium text-ink hover:bg-seal-light"
+                className="inline-flex min-h-11 items-center rounded-[10px] bg-marker px-6 py-3 font-bold text-ink hover:bg-white"
               >
                 Try the demo test
               </Link>
               <Link
                 href="/#rules"
-                className="inline-flex min-h-11 items-center rounded-[3px] border border-paper/50 px-6 py-3 font-medium hover:bg-white/10"
+                className="inline-flex min-h-11 items-center rounded-[10px] border-2 border-white px-6 py-3 font-bold text-white hover:bg-white hover:text-cobalt"
               >
                 Read the rules
               </Link>
             </div>
-            <p className="mt-4 text-sm text-paper/60">
+            <p className="mt-4 text-sm text-white/75">
               The demo uses 5 sample questions and issues no certificate. The
               real test needs a video and a signed-in account.
             </p>
@@ -228,18 +247,18 @@ export default function Home() {
             <p className="font-mono text-7xl font-semibold leading-none sm:text-8xl">
               00:25
             </p>
-            <p className="mt-3 font-mono text-xs uppercase tracking-[0.12em] text-paper/60">
+            <p className="mt-3 font-mono text-xs uppercase tracking-[0.12em] text-white/75">
               Per question · server timed · no pause
             </p>
             <div className="mt-6 flex gap-1.5">
               {Array.from({ length: 20 }).map((_, i) => (
                 <span
                   key={i}
-                  className={`h-6 w-1.5 ${i === 0 ? "bg-seal" : "bg-paper/35"}`}
+                  className={`h-7 w-2 rounded-sm ${i === 0 ? "bg-marker" : "bg-white/35"}`}
                 />
               ))}
             </div>
-            <p className="mt-2 font-mono text-xs text-paper/60">
+            <p className="mt-2 font-mono text-xs text-white/75">
               Question 01 / 20
             </p>
           </div>
@@ -249,8 +268,8 @@ export default function Home() {
       <section id="rules" className="mx-auto max-w-6xl scroll-mt-24 px-4 py-16 sm:px-6 sm:py-20">
         <div className="grid gap-8 lg:grid-cols-[1fr_2fr] lg:gap-14">
           <div>
-            <h2 className="font-display text-3xl font-semibold sm:text-4xl">
-              Every rule, in plain sight.
+            <h2 className="font-display text-4xl font-extrabold tracking-tight sm:text-5xl">
+              Every rule, <span className="marker-underline">in plain sight.</span>
             </h2>
             <p className="mt-4 leading-relaxed text-ink-soft">
               No hidden conditions. If a rule is not listed here, it does not
@@ -271,7 +290,7 @@ export default function Home() {
                 key={k}
                 className="grid gap-1 border-b border-line py-4 sm:grid-cols-[56px_200px_1fr] sm:gap-4"
               >
-                <span className="font-mono text-xs text-muted sm:pt-1">
+                <span className="font-mono text-xs font-bold text-seal-dark sm:pt-1">
                   R.{String(i + 1).padStart(2, "0")}
                 </span>
                 <dt className="font-semibold">{k}</dt>
@@ -282,14 +301,14 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="certificate" className="scroll-mt-24 border-t border-line">
+      <section id="certificate" className="relative scroll-mt-24 overflow-hidden bg-cobalt text-white">
         <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
           <div className="grid gap-8 lg:grid-cols-[1fr_2fr] lg:gap-14">
             <div>
-              <h2 className="font-display text-3xl font-semibold sm:text-4xl">
+              <h2 className="font-display text-3xl font-extrabold sm:text-4xl">
                 A certificate anyone can verify.
               </h2>
-              <p className="mt-4 leading-relaxed text-ink-soft">
+              <p className="mt-4 leading-relaxed text-white/90">
                 Pass once and your score is locked. The certificate shows your
                 name, the video and creator, the date, your score, and a unique
                 verification ID with a QR code. Anyone can check it at the
@@ -297,20 +316,18 @@ export default function Home() {
               </p>
               <Link
                 href="/verify"
-                className="mt-6 inline-flex min-h-11 items-center rounded-[3px] bg-ink px-6 py-3 font-medium text-white hover:bg-seal-dark"
+                className="mt-6 inline-flex min-h-11 items-center rounded-[10px] bg-marker px-6 py-3 font-bold text-ink hover:bg-white"
               >
                 Verify a certificate
               </Link>
             </div>
-            <figure className="relative border border-ink bg-white p-1.5">
-              <div className="border border-line px-6 py-8 sm:px-10">
+            <figure className="poster-shadow relative rotate-[-0.6deg] rounded-[18px] border-2 border-ink bg-white p-1.5">
+              <div className="rounded-[14px] border border-line px-6 py-8 sm:px-10">
                 <div className="flex items-start justify-between gap-4">
                   <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted">
                     CertifyVid · Verified assessment
                   </p>
-                  <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted">
-                    Specimen
-                  </p>
+                  <p className="rounded-full bg-marker px-2.5 py-0.5 font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-ink">Specimen</p>
                 </div>
                 <p className="mt-6 font-serif text-4xl leading-tight sm:text-5xl">
                   Certificate of Completion
@@ -362,12 +379,12 @@ export default function Home() {
 
       <section id="faq" className="scroll-mt-24 border-t border-line">
         <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
-          <h2 className="font-display text-3xl font-semibold sm:text-4xl">
+          <h2 className="font-display text-4xl font-extrabold tracking-tight sm:text-5xl">
             Questions, answered plainly.
           </h2>
           <div className="mt-10 grid gap-x-14 md:grid-cols-2">
             {FAQ.map(([q, a]) => (
-              <article key={q} className="border-t border-line py-6">
+              <article key={q} className="border-t-4 border-cobalt py-6">
                 <h3 className="font-display text-lg font-semibold">{q}</h3>
                 <p className="mt-2 leading-relaxed text-ink-soft">{a}</p>
               </article>
@@ -376,13 +393,13 @@ export default function Home() {
           <div className="mt-10 flex flex-wrap gap-3 border-t-2 border-ink pt-8">
             <Link
               href="/#overview"
-              className="inline-flex min-h-11 items-center rounded-[3px] bg-ink px-6 py-3 font-medium text-white hover:bg-seal-dark"
+              className="inline-flex min-h-11 items-center rounded-[10px] bg-ink px-6 py-3 font-medium text-white hover:bg-cobalt"
             >
               Start with a video
             </Link>
             <Link
               href="/test/demo"
-              className="inline-flex min-h-11 items-center rounded-[3px] border border-ink bg-white px-6 py-3 font-medium hover:bg-paper"
+              className="inline-flex min-h-11 items-center rounded-[10px] border border-ink bg-white px-6 py-3 font-medium hover:bg-paper"
             >
               Try the demo test
             </Link>

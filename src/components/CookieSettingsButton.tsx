@@ -11,7 +11,7 @@ export default function CookieSettingsButton() {
   }
 
   return (
-    <button type="button" onClick={reset} className="inline-flex min-h-11 items-center hover:text-ink">
+    <button type="button" onClick={reset} className="inline-flex min-h-11 items-center hover:text-marker">
       Cookie notice
     </button>
   );

@@ -288,17 +288,17 @@ export default function WatchClient({
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
       <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted">Watch · 80 percent to unlock the test</p>
-      <h1 className="mt-3 font-display text-3xl font-semibold leading-tight sm:text-4xl">{video.title}</h1>
+      <h1 className="mt-3 font-display text-3xl font-extrabold leading-tight sm:text-4xl">{video.title}</h1>
       <p className="mt-2 text-muted">
         by {video.creator} · {formatTime(video.durationSeconds)}
       </p>
 
       {signedIn === false && (
-        <p role="status" className="mt-6 rounded-none border border-ink bg-paper px-5 py-4 text-sm leading-relaxed text-ink">
+        <p role="status" className="mt-6 rounded-[14px] border-2 border-cobalt bg-paper-2 px-5 py-4 text-sm leading-relaxed text-ink">
           You are not signed in. Watch progress is saved only in this browser, and the test needs a Google account. Use Sign in with Google in the header to save progress to your account.
         </p>
       )}
-      <div className="relative mt-8 overflow-hidden border border-ink bg-black">
+      <div className="poster-shadow relative mt-8 overflow-hidden rounded-[18px] border-2 border-ink bg-black">
         {!ready && (
           <p role="status" className="absolute inset-0 flex items-center justify-center px-6 text-center text-sm text-white">
             Loading the video player. If this stays blank, YouTube may be blocked on this network.
@@ -323,7 +323,7 @@ export default function WatchClient({
           aria-label="Watch progress"
         >
           <div
-            className="h-full bg-ink transition-all"
+            className="h-full bg-cobalt transition-all"
             style={{ width: `${Math.min(100, progress * 100)}%` }}
           />
         </div>
@@ -334,12 +334,12 @@ export default function WatchClient({
           )}
         </p>
         {note && (
-          <p role="status" className="mt-3 rounded-[3px] bg-paper-2 px-4 py-3 text-sm">
+          <p role="status" className="mt-3 rounded-[10px] bg-paper-2 px-4 py-3 text-sm">
             {note}
           </p>
         )}
         {error && (
-          <p role="alert" className="mt-3 rounded-[3px] bg-danger-light px-4 py-3 text-sm text-danger">
+          <p role="alert" className="mt-3 rounded-[10px] bg-danger-light px-4 py-3 text-sm text-danger">
             {error}
           </p>
         )}
@@ -347,7 +347,7 @@ export default function WatchClient({
           type="button"
           onClick={startTest}
           disabled={!unlocked || generating}
-          className="mt-6 inline-flex min-h-11 items-center rounded-[3px] bg-ink px-7 py-3 font-medium text-white hover:bg-seal-dark disabled:cursor-not-allowed disabled:opacity-50"
+          className="mt-6 inline-flex min-h-11 items-center rounded-[10px] bg-ink px-7 py-3 font-medium text-white hover:bg-cobalt disabled:cursor-not-allowed disabled:opacity-50"
         >
           {generating
             ? "Generating questions..."

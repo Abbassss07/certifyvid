@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
-import { Libre_Franklin, Newsreader, IBM_Plex_Mono } from "next/font/google";
+import { Archivo, Newsreader, IBM_Plex_Mono } from "next/font/google";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import CookieBanner from "@/components/CookieBanner";
 import "./globals.css";
 
-// Libre Franklin: forms-and-records grotesk for the whole system.
+// Archivo: bold poster grotesk for the whole system.
 // Newsreader is quarantined to the certificate document itself.
-const franklin = Libre_Franklin({
-  variable: "--font-franklin",
+const archivo = Archivo({
+  variable: "--font-archivo",
   subsets: ["latin"],
   display: "swap",
 });
@@ -54,12 +54,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${franklin.variable} ${newsreader.variable} ${plexMono.variable} h-full antialiased`}
+      className={`${archivo.variable} ${newsreader.variable} ${plexMono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col bg-paper text-ink">
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-[3px] focus:bg-ink focus:px-5 focus:py-3 focus:font-medium focus:text-white"
+          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-[10px] focus:bg-ink focus:px-5 focus:py-3 focus:font-medium focus:text-white"
         >
           Skip to content
         </a>

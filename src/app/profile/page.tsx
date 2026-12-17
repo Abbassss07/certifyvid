@@ -115,7 +115,7 @@ export default function ProfilePage() {
   if (loading) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6" aria-busy="true">
-        <h1 className="font-display text-4xl font-semibold">Your profile</h1>
+        <h1 className="font-display text-4xl font-extrabold">Your profile</h1>
         <p className="mt-4 text-muted" role="status">Loading your certificates and progress...</p>
       </div>
     );
@@ -124,7 +124,7 @@ export default function ProfilePage() {
   if (!configured) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
-        <h1 className="font-display text-4xl font-semibold">Profile</h1>
+        <h1 className="font-display text-4xl font-extrabold">Profile</h1>
         <p className="mt-4 leading-relaxed text-ink-soft">
           Your profile is temporarily unavailable. Please try again later.
         </p>
@@ -135,14 +135,14 @@ export default function ProfilePage() {
   if (!email) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
-        <h1 className="font-display text-4xl font-semibold">Your profile</h1>
+        <h1 className="font-display text-4xl font-extrabold">Your profile</h1>
         <p className="mt-4 leading-relaxed text-ink-soft">
           Sign in with Google to see your certificates and stats. Your certificate name is locked to your account name.
         </p>
         <button
           type="button"
           onClick={signIn}
-          className="mt-6 inline-flex min-h-11 items-center rounded-[3px] bg-ink px-7 py-3 font-medium text-white hover:bg-seal-dark"
+          className="mt-6 inline-flex min-h-11 items-center rounded-[10px] bg-ink px-7 py-3 font-medium text-white hover:bg-cobalt"
         >
           Sign in with Google
         </button>
@@ -152,14 +152,14 @@ export default function ProfilePage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-      <h1 className="font-display text-4xl font-semibold">Your profile, your proof.</h1>
+      <h1 className="font-display text-4xl font-extrabold">Your profile, your <span className="marker-underline">proof.</span></h1>
       <div className="mt-8 grid border-y border-line md:grid-cols-3">
         <div className="border-line py-6 md:border-l md:px-6 md:first:border-l-0 md:first:pl-0">
           <h2 className="font-semibold">Account</h2>
           <p className="mt-3 break-words text-lg font-semibold">{name}</p>
           <p className="break-all text-sm text-muted">{email}</p>
           <p className="mt-3 text-sm text-muted">Sign in is with Google only. Certificate names use your Google account name.</p>
-          <button type="button" onClick={signOut} className="mt-5 inline-flex min-h-11 items-center rounded-[3px] border border-ink bg-white px-5 text-sm font-medium hover:bg-paper-2">
+          <button type="button" onClick={signOut} className="mt-5 inline-flex min-h-11 items-center rounded-[10px] border border-ink bg-white px-5 text-sm font-medium hover:bg-paper-2">
             Sign out
           </button>
         </div>
@@ -175,11 +175,11 @@ export default function ProfilePage() {
         </div>
       </div>
 
-      <h2 className="mt-12 font-display text-3xl font-semibold">Continue watching</h2>
+      <h2 className="mt-12 font-display text-3xl font-extrabold">Continue watching</h2>
       {inProgress.length === 0 ? (
         <div className="mt-4 border-y border-line py-6">
           <p className="leading-relaxed text-ink-soft">No videos in progress yet.</p>
-          <Link href="/#overview" className="mt-4 inline-flex min-h-11 items-center rounded-[3px] bg-ink px-6 py-3 font-medium text-white hover:bg-seal-dark">Certify a video</Link>
+          <Link href="/#overview" className="mt-4 inline-flex min-h-11 items-center rounded-[10px] bg-ink px-6 py-3 font-medium text-white hover:bg-cobalt">Certify a video</Link>
         </div>
       ) : (
         <ul className="mt-6 border-t border-line">
@@ -214,7 +214,7 @@ export default function ProfilePage() {
                     aria-valuemax={100}
                     aria-label={`Watch progress for ${video.title}`}
                   >
-                    <div className="h-full bg-ink" style={{ width: `${pct}%` }} />
+                    <div className="h-full bg-cobalt" style={{ width: `${pct}%` }} />
                   </div>
                   <p className="mt-2 font-mono text-sm text-ink-soft">
                     {ready ? "Ready for the test" : `${pct}% watched`}
@@ -222,7 +222,7 @@ export default function ProfilePage() {
                 </div>
                 <Link
                   href={ready ? `/test/${video.youtube_id}` : `/watch/${video.youtube_id}`}
-                  className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-[3px] bg-ink px-5 py-2 text-center text-sm font-medium text-white hover:bg-seal-dark"
+                  className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-[10px] bg-ink px-5 py-2 text-center text-sm font-medium text-white hover:bg-cobalt"
                 >
                   {ready ? "Take the test" : "Continue watching"}
                 </Link>
@@ -232,11 +232,11 @@ export default function ProfilePage() {
         </ul>
       )}
 
-      <h2 className="mt-12 font-display text-3xl font-semibold">My certificates</h2>
+      <h2 className="mt-12 font-display text-3xl font-extrabold">My certificates</h2>
       {error && (
-        <div role="alert" className="mt-4 rounded-[3px] bg-danger-light px-4 py-3 text-sm text-danger">
+        <div role="alert" className="mt-4 rounded-[10px] bg-danger-light px-4 py-3 text-sm text-danger">
           <p>{error}</p>
-          <button type="button" onClick={() => window.location.reload()} className="mt-3 inline-flex min-h-11 items-center rounded-[3px] border border-danger bg-white px-5 font-medium text-danger">
+          <button type="button" onClick={() => window.location.reload()} className="mt-3 inline-flex min-h-11 items-center rounded-[10px] border border-danger bg-white px-5 font-medium text-danger">
             Try again
           </button>
         </div>
@@ -245,8 +245,8 @@ export default function ProfilePage() {
         <div className="mt-4 border-y border-line py-6">
           <p className="leading-relaxed text-ink-soft">No certificates yet. Paste a teaching video, watch 80 percent, and pass the timed test.</p>
           <div className="mt-4 flex flex-wrap gap-3">
-            <Link href="/#overview" className="inline-flex min-h-11 items-center rounded-[3px] bg-ink px-6 py-3 font-medium text-white hover:bg-seal-dark">Certify a video</Link>
-            <Link href="/test/demo" className="inline-flex min-h-11 items-center rounded-[3px] border border-ink bg-white px-6 py-3 font-medium hover:bg-paper-2">Try the demo test</Link>
+            <Link href="/#overview" className="inline-flex min-h-11 items-center rounded-[10px] bg-ink px-6 py-3 font-medium text-white hover:bg-cobalt">Certify a video</Link>
+            <Link href="/test/demo" className="inline-flex min-h-11 items-center rounded-[10px] border border-ink bg-white px-6 py-3 font-medium hover:bg-paper-2">Try the demo test</Link>
           </div>
         </div>
       ) : (
@@ -263,7 +263,7 @@ export default function ProfilePage() {
               </div>
               <Link
                 href={`/certificate/${c.verify_id}`}
-                className="inline-flex min-h-11 items-center rounded-[3px] bg-ink px-5 py-2 text-sm font-medium text-white hover:bg-seal-dark"
+                className="inline-flex min-h-11 items-center rounded-[10px] bg-ink px-5 py-2 text-sm font-medium text-white hover:bg-cobalt"
               >
                 View certificate
               </Link>

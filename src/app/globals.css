@@ -1,28 +1,32 @@
 @import "tailwindcss";
 
 /*
-  CertifyVid design system: a verification registry, not a SaaS template.
-  Paper white, ink black, hairline rules, tabular mono data, and one
-  vermilion "seal" accent used the way an examination board uses a stamp:
-  sparingly, and only where something is being certified or acted on.
-  Colour values are OKLCH-derived; hex equivalents are noted for contrast
-  checks (seal on white 5.8:1, muted on white 5.8:1, ink-soft 10.3:1).
+  CertifyVid C2 design system: cobalt and red poster.
+  White ground, ink-black grotesk type, one cobalt panel colour,
+  vermilion stamp, yellow marker. Swiss poster meets modern university.
+  Contrast: cobalt #003bd6 on white 7.4:1, white on cobalt 7.4:1,
+  seal-dark #b91f0e on white 5.9:1, muted #525c6b on white 6.5:1.
+  Bright seal and marker are graphic accents, never small text.
 */
 @theme {
-  --color-paper: oklch(99% 0.002 90); /* #fcfcfa */
-  --color-paper-2: oklch(95% 0.004 90); /* #f0efe9 tinted surface; documents use white */
-  --color-ink: oklch(16% 0.003 90); /* #121210 */
-  --color-ink-soft: oklch(33% 0.005 90); /* #4a4842 */
-  --color-muted: oklch(46% 0.006 90); /* #6b6860 */
-  --color-seal: oklch(47% 0.16 35); /* #b5341c stamp vermilion, seal/focus/timer only */
-  --color-seal-dark: oklch(40% 0.14 35); /* #962a14 */
-  --color-seal-light: oklch(95.5% 0.018 40); /* #fbeee8 */
-  --color-line: oklch(90.5% 0.004 90); /* #e2e0d9 */
-  --color-line-strong: oklch(78% 0.004 90); /* #bdbdb6 */
-  --color-danger: oklch(38% 0.13 25); /* #8f1d1d */
-  --color-danger-light: oklch(96% 0.018 25); /* #fbf0ef */
-  --font-sans: var(--font-franklin), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-franklin), ui-sans-serif, system-ui, sans-serif;
+  --color-paper: #ffffff;
+  --color-paper-2: #eef3ff;
+  --color-ink: #0a0a0a;
+  --color-ink-soft: #2e3542;
+  --color-muted: #525c6b;
+  --color-cobalt: #003bd6;
+  --color-cobalt-dark: #002a9e;
+  --color-cobalt-light: #d7e3ff;
+  --color-seal: #e8321e;
+  --color-seal-dark: #b91f0e;
+  --color-seal-light: #ffe9e5;
+  --color-marker: #ffd21f;
+  --color-line: #d9e0ee;
+  --color-line-strong: #9fb0cc;
+  --color-danger: #b91c1c;
+  --color-danger-light: #fef2f2;
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-newsreader), Georgia, serif;
   --font-mono: var(--font-plex-mono), ui-monospace, "SF Mono", monospace;
 }
@@ -46,8 +50,9 @@ html {
 
 /* One visible keyboard focus style everywhere. */
 :focus-visible {
-  outline: 3px solid var(--color-seal);
+  outline: 3px solid var(--color-cobalt);
   outline-offset: 2px;
+  box-shadow: 0 0 0 6px var(--color-marker);
 }
 
 body {
@@ -71,8 +76,44 @@ body {
 }
 
 ::selection {
-  background: var(--color-seal);
+  background: var(--color-marker);
+  color: var(--color-ink);
+}
+
+/* Yellow marker swipe under a word, sits behind the descenders. */
+.marker-underline {
+  background-image: linear-gradient(
+    to top,
+    var(--color-marker) 0.16em,
+    transparent 0.16em
+  );
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  padding-bottom: 0.04em;
+}
+
+/* Poster dot grids. */
+.dot-grid {
+  background-image: radial-gradient(circle, var(--color-cobalt) 2.2px, transparent 2.6px);
+  background-size: 16px 16px;
+}
+.dot-grid-white {
+  background-image: radial-gradient(circle, rgb(255 255 255 / 0.85) 2.2px, transparent 2.6px);
+  background-size: 16px 16px;
+}
+
+/* Circular verified stamp. */
+.stamp {
+  border: 3px dashed rgb(255 255 255 / 0.9);
+  outline: 6px solid var(--color-seal);
+  outline-offset: -12px;
+  background: var(--color-seal-dark);
   color: #ffffff;
+  border-radius: 9999px;
+}
+
+.poster-shadow {
+  box-shadow: 0 24px 48px -18px rgb(0 42 158 / 0.45);
 }
 
 /* Lock the test screen down: no text selection, no copy affordance. */

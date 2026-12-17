@@ -51,16 +51,16 @@ export default async function WatchPage({
   if (ineligible) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
-        <h1 className="font-display text-3xl font-semibold">This video is not eligible</h1>
+        <h1 className="font-display text-3xl font-extrabold">This video is not eligible</h1>
         <p className="mt-4 leading-relaxed text-ink-soft">{ineligible}</p>
         <p className="mt-4 leading-relaxed text-ink-soft">
           Videos must be public teaching videos, 10 minutes to 6 hours, with captions. Shorts, music, vlogs, and live streams are not eligible.
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
-          <Link href="/#overview" className="inline-flex min-h-11 items-center rounded-[3px] bg-ink px-6 py-3 font-medium text-white hover:bg-seal-dark">
+          <Link href="/#overview" className="inline-flex min-h-11 items-center rounded-[10px] bg-ink px-6 py-3 font-medium text-white hover:bg-cobalt">
             Try another video
           </Link>
-          <Link href="/" className="inline-flex min-h-11 items-center rounded-[3px] border border-ink bg-white px-6 py-3 font-medium hover:bg-paper-2">
+          <Link href="/" className="inline-flex min-h-11 items-center rounded-[10px] border border-ink bg-white px-6 py-3 font-medium hover:bg-paper-2">
             Back to home
           </Link>
         </div>
