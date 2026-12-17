@@ -6,8 +6,8 @@
  */
 export const RULES = {
   /** Minimum and maximum eligible video length, in seconds. */
-  // TEMPORARY test change on 2026-12-11: owner testing end to end with a
-  // short video. Revert to 45 * 60 after the test (and the 10-minute copy).
+  // Current minimum is 10 minutes (owner decision 2026-12-11, confirmed
+  // 2026-12-12 not to revert yet). Do not change without the owner.
   minVideoSeconds: 10 * 60,
   maxVideoSeconds: 6 * 60 * 60,
   /** Fraction of the video that must be watched before the test unlocks. */
@@ -52,8 +52,6 @@ export const NAV_SECTIONS = [
   { href: "/#test", label: "Test" },
   { href: "/#rules", label: "Rules" },
   { href: "/#certificate", label: "Certificate" },
-  { href: "/pricing", label: "Pricing" },
-  { href: "/profile", label: "Profile" },
 ] as const;
 
 export function formatSeconds(total: number): string {

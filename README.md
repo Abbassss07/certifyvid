@@ -9,7 +9,7 @@ certificate shopping.
 
 ## Locked rules
 
-- Eligible videos: public, 45 minutes to 6 hours, English, transcript required, teaching content only. No music, vlogs, Shorts, or entertainment.
+- Eligible videos: public, 10 minutes to 6 hours, English captions required, made for teaching videos. Music, gaming, comedy and similar categories are blocked.
 - Watch gate: 80 percent watched in the site player, playback speed up to 2x counts in full, no skipping forward. Hiding the tab pauses the player.
 - Questions: 40 application-based MCQs generated per video from the transcript only, random 20 in each test, 4 options, no "all of the above", each answer traceable to a transcript timestamp.
 - Test: one question at a time, random order, no back, no pause, no review, wrong answers are never shown. 25 seconds per question, enforced server-side, timeout counts as wrong. 75 percent to pass, 15 out of 20, no negative marking.

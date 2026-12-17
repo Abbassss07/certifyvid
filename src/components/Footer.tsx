@@ -11,14 +11,13 @@ export default function Footer() {
             Your YouTube learning, verified. Not affiliated with YouTube or Google.
           </p>
         </div>
-        <nav className="flex flex-wrap gap-5 text-sm text-ink-soft">
-          <Link href="/#rules" className="hover:text-ink">Rules</Link>
-          <Link href="/verify" className="hover:text-ink">Verify a certificate</Link>
-          <Link href="/profile" className="hover:text-ink">Profile</Link>
-          <Link href="/pricing" className="hover:text-ink">Pricing</Link>
-          <Link href="/terms" className="hover:text-ink">Terms</Link>
-          <Link href="/privacy" className="hover:text-ink">Privacy</Link>
-          <Link href="/cookies" className="hover:text-ink">Cookies</Link>
+        <nav aria-label="Footer" className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-ink-soft">
+          <Link href="/#rules" className="inline-flex min-h-11 items-center hover:text-ink">Rules</Link>
+          <Link href="/verify" className="inline-flex min-h-11 items-center hover:text-ink">Verify a certificate</Link>
+          <Link href="/profile" className="inline-flex min-h-11 items-center hover:text-ink">Profile</Link>
+          <Link href="/terms" className="inline-flex min-h-11 items-center hover:text-ink">Terms</Link>
+          <Link href="/privacy" className="inline-flex min-h-11 items-center hover:text-ink">Privacy</Link>
+          <Link href="/cookies" className="inline-flex min-h-11 items-center hover:text-ink">Cookies</Link>
           <CookieSettingsButton />
         </nav>
       </div>

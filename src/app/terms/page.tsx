@@ -47,12 +47,9 @@ export default function TermsPage() {
         Only submit videos you have the right to learn from. Videos on YouTube belong to their creators and to YouTube. CertifyVid is not affiliated with YouTube or Google, and nothing on this site suggests that it is.
       </p>
 
-      <h2 className="mt-10 font-serif text-2xl">Pricing</h2>
+      <h2 className="mt-10 font-serif text-2xl">Availability</h2>
       <p className="mt-3 leading-relaxed text-ink-soft">
-        Watching a video and taking the test is free. Your first certificate is free too, one per account, ever. After that free certificate has been used, you pay only to claim a certificate, or to get unlimited certificates. The prices are ₹99 per certificate, ₹300 per month for unlimited certificates with cancellation anytime, and ₹1,999 one time for lifetime access with unlimited certificates forever. See the pricing page for the full details.
-      </p>
-      <p className="mt-3 leading-relaxed text-ink-soft">
-        Payments are not live yet. No payment is taken right now, so there is nothing to refund yet. Limits on free third party services may restrict how many new videos can be processed in a day.
+        Certificates are issued when you pass the test. Limits on third party services may restrict how many new videos can be processed in a day, and a video that cannot be processed yet can be tried again later.
       </p>
 
       <h2 className="mt-10 font-serif text-2xl">Changes and availability</h2>

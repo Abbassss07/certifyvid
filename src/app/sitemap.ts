@@ -5,7 +5,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     process.env.NEXT_PUBLIC_SITE_URL ?? "https://certifyvid.vercel.app";
   return [
     "",
-    "/pricing",
     "/verify",
     "/terms",
     "/privacy",
