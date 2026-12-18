@@ -1,0 +1,4 @@
+Contact: https://www.linkedin.com/in/mohammed-abbas-3649732bb/
+Expires: 2027-12-18T00:00:00.000Z
+Preferred-Languages: en
+Canonical: https://certifyvid.online/.well-known/security.txt

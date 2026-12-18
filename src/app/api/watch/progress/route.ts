@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { rateLimited, TOO_MANY } from "@/lib/rate-limit";
 import { getUserFromRequest } from "@/lib/auth";
 import { getSupabaseAdmin, missingConfigMessage } from "@/lib/supabase";
 import { fetchVideoMeta, checkEligibility } from "@/lib/youtube";
@@ -86,6 +87,9 @@ export async function GET(req: NextRequest) {
   if (!user) {
     return NextResponse.json({ error: "Sign in to load watch progress." }, { status: 401 });
   }
+  if (rateLimited(`watch-progress:${user.id}`, 60)) {
+    return NextResponse.json({ error: TOO_MANY }, { status: 429 });
+  }
   const videoId = req.nextUrl.searchParams.get("videoId")?.trim() ?? "";
   if (!VIDEO_ID_PATTERN.test(videoId)) {
     return NextResponse.json({ error: "A valid videoId is required." }, { status: 400 });
@@ -120,6 +124,9 @@ export async function POST(req: NextRequest) {
   const user = await getUserFromRequest(req);
   if (!user) {
     return NextResponse.json({ error: "Sign in to save watch progress." }, { status: 401 });
+  }
+  if (rateLimited(`watch-progress:${user.id}`, 60)) {
+    return NextResponse.json({ error: TOO_MANY }, { status: 429 });
   }
   try {
     const body = (await req.json().catch(() => ({}))) as {

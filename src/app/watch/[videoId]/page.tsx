@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import WatchClient, { type WatchVideo } from "@/components/WatchClient";
-import { fetchVideoMeta, checkEligibility } from "@/lib/youtube";
+import { checkEligibility, type VideoMeta } from "@/lib/youtube";
 import { getSupabaseAdmin } from "@/lib/supabase";
 import { RULES } from "@/lib/rules";
 import { VIDEO_ID_PATTERN } from "@/lib/types";
@@ -21,10 +21,14 @@ export default async function WatchPage({
 }) {
   const { videoId } = await params;
   if (!VIDEO_ID_PATTERN.test(videoId)) notFound();
-  // Prefer the stored row so anonymous page loads do not burn
-  // YouTube API quota on videos already checked.
+  // Stored rows only (security fix, 2026-12-18). This page is
+  // anonymous; fetching metadata for any unstored ID let anyone
+  // burn the YouTube API quota and trigger watch-page scrapes by
+  // iterating random IDs, no account needed. Videos enter the
+  // table through the signed-in check on the home page, which is
+  // also where eligibility and captions are verified.
   const adminEarly = getSupabaseAdmin();
-  let meta = null;
+  let meta: VideoMeta | null = null;
   if (adminEarly) {
     const { data: stored } = await adminEarly
       .from("videos")
@@ -45,8 +49,23 @@ export default async function WatchPage({
       };
     }
   }
-  if (!meta) meta = await fetchVideoMeta(videoId);
-  if (!meta) notFound();
+  if (!meta) {
+    return (
+      <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
+        <h1 className="font-display text-3xl font-extrabold">Check this video first</h1>
+        <p className="mt-4 leading-relaxed text-ink-soft">
+          This video has not been checked on CertifyVid yet. Sign in on the
+          home page and paste the link there. If it is a public teaching
+          video, 10 minutes to 6 hours, with captions, it will open here.
+        </p>
+        <div className="mt-8">
+          <Link href="/#overview" className="inline-flex min-h-11 items-center rounded-[10px] bg-ink px-6 py-3 font-medium text-white hover:bg-cobalt">
+            Check a video
+          </Link>
+        </div>
+      </div>
+    );
+  }
   const ineligible = checkEligibility(meta);
   if (ineligible) {
     return (

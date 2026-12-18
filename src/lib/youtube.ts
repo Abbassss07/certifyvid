@@ -22,6 +22,16 @@ export interface TranscriptSegment {
   duration: number;
 }
 
+/** Strip control/bidi-override chars from creator-controlled text
+ * before it is stored and printed on certificates. */
+export function sanitiseText(raw: string, max = 200): string {
+  return raw
+    .replace(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, max);
+}
+
 export function extractVideoId(input: string): string | null {
   const value = input.trim();
   if (/^[A-Za-z0-9_-]{11}$/.test(value)) return value;
@@ -125,8 +135,8 @@ async function fetchVideoMetaFromDataApi(videoId: string): Promise<VideoMeta | n
     if (!item?.snippet?.title) return null;
     return {
       videoId,
-      title: item.snippet.title,
-      author: item.snippet.channelTitle ?? "Unknown creator",
+      title: sanitiseText(item.snippet.title),
+      author: sanitiseText(item.snippet.channelTitle ?? "Unknown creator", 100),
       durationSeconds: parseISO8601Duration(item.contentDetails?.duration ?? ""),
       thumbnail: `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`,
       isLive: item.snippet.liveBroadcastContent === "live",
@@ -184,8 +194,8 @@ export async function fetchVideoMeta(videoId: string): Promise<VideoMeta | null>
         );
         return {
           videoId,
-          title: details.title,
-          author: details.author ?? "Unknown creator",
+          title: sanitiseText(details.title),
+          author: sanitiseText(details.author ?? "Unknown creator", 100),
           durationSeconds: Number(details.lengthSeconds ?? 0),
           thumbnail: `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`,
           isLive: Boolean(details.isLiveContent),
@@ -205,15 +215,15 @@ export async function fetchVideoMeta(videoId: string): Promise<VideoMeta | null>
   try {
     const res = await fetch(
       `https://www.youtube.com/oembed?url=${encodeURIComponent(watchUrl)}&format=json`,
-      { next: { revalidate: 3600 } },
+      { next: { revalidate: 3600 }, signal: AbortSignal.timeout(10_000) },
     );
     if (!res.ok) return null;
     const data = (await res.json()) as { title?: string; author_name?: string };
     if (!data.title) return null;
     return {
       videoId,
-      title: data.title,
-      author: data.author_name ?? "Unknown creator",
+      title: sanitiseText(data.title),
+      author: sanitiseText(data.author_name ?? "Unknown creator", 100),
       durationSeconds: 0,
       thumbnail: `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`,
       isLive: false,

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { rateLimited, TOO_MANY } from "@/lib/rate-limit";
 import { getUserFromRequest } from "@/lib/auth";
 import { getSupabaseAdmin, missingConfigMessage } from "@/lib/supabase";
 import { makeVerifyId, type QuestionRow } from "@/lib/types";
@@ -23,6 +24,9 @@ export async function POST(req: NextRequest) {
   const user = await getUserFromRequest(req);
   if (!user) {
     return NextResponse.json({ error: "Sign in to finish a test." }, { status: 401 });
+  }
+  if (rateLimited(`test-finish:${user.id}`, 20)) {
+    return NextResponse.json({ error: TOO_MANY }, { status: 429 });
   }
   try {
     const body = (await req.json().catch(() => ({}))) as {

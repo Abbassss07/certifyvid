@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { rateLimited, TOO_MANY } from "@/lib/rate-limit";
 import { getUserFromRequest } from "@/lib/auth";
 import { fetchTranscript, transcriptToText, fetchVideoMeta, checkEligibility } from "@/lib/youtube";
 import { claimUsage } from "@/lib/usage";
@@ -34,6 +35,9 @@ export async function POST(req: NextRequest) {
   const user = await getUserFromRequest(req);
   if (!user) {
     return NextResponse.json({ error: "Sign in with Google to generate a test." }, { status: 401 });
+  }
+  if (rateLimited(`generate:${user.id}`, 10)) {
+    return NextResponse.json({ error: TOO_MANY }, { status: 429 });
   }
   try {
     const body = (await req.json().catch(() => ({}))) as { videoId?: string };
@@ -83,6 +87,26 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(
         { error: checkEligibility(freshMeta) },
         { status: 400 },
+      );
+    }
+    // Generation lock (2026-12-18): two parallel generations for
+    // one video both passed the count check, double-burned quota
+    // and inserted up to 80 questions. Claim the video row with a
+    // conditional update; the lock expires after 2 minutes (route
+    // maxDuration is 60s) so a crashed generation cannot wedge it.
+    const lockCutoff = new Date(Date.now() - 2 * 60 * 1000).toISOString();
+    const { data: lockRows } = await admin
+      .from("videos")
+      .update({ generation_started_at: new Date().toISOString() })
+      .eq("id", video.id)
+      .or(
+        `generation_started_at.is.null,generation_started_at.lt.${lockCutoff}`,
+      )
+      .select("id");
+    if (!lockRows || lockRows.length === 0) {
+      return NextResponse.json(
+        { error: "Questions for this video are already being generated. Wait a minute and try again." },
+        { status: 409 },
       );
     }
     // Record the generation spend before calling Groq. The old cap
@@ -198,7 +222,7 @@ export async function POST(req: NextRequest) {
       // no longer needed and should not sit in the database.
       await admin
         .from("videos")
-        .update({ transcript_text: null })
+        .update({ transcript_text: null, generation_started_at: null })
         .eq("id", video.id);
     }
     if (insertError) {

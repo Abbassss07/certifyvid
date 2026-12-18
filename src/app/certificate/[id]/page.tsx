@@ -1,4 +1,7 @@
 import { notFound } from "next/navigation";
+import { headers } from "next/headers";
+import { cache } from "react";
+import { rateLimited, clientIp } from "@/lib/rate-limit";
 import CertificateCard from "@/components/CertificateCard";
 import { getSupabaseAdmin } from "@/lib/supabase";
 import { qrDataUrl, VERIFY_ID_PATTERN } from "@/lib/types";
@@ -6,7 +9,8 @@ import type { Metadata } from "next";
 
 export const dynamic = "force-dynamic";
 
-async function loadCertificate(rawId: string) {
+// cache(): metadata and page share one DB lookup per request.
+const loadCertificate = cache(async (rawId: string) => {
   const id = rawId.trim().toUpperCase();
   if (!VERIFY_ID_PATTERN.test(id)) return null;
   const admin = getSupabaseAdmin();
@@ -17,7 +21,7 @@ async function loadCertificate(rawId: string) {
     .eq("verify_id", id)
     .single();
   return data;
-}
+});
 
 export async function generateMetadata({
   params,
@@ -38,6 +42,16 @@ export default async function CertificatePage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+  if (rateLimited(`cert-page:${clientIp(await headers())}`, 60)) {
+    return (
+      <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
+        <h1 className="font-display text-3xl font-extrabold">Too many lookups</h1>
+        <p className="mt-4 leading-relaxed text-ink-soft">
+          Please wait a minute and try again.
+        </p>
+      </div>
+    );
+  }
   const admin = getSupabaseAdmin();
   if (!admin) {
     return (

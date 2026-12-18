@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { rateLimited, TOO_MANY } from "@/lib/rate-limit";
 import { extractVideoId, fetchVideoMeta, checkEligibility, fetchTranscript, transcriptToText } from "@/lib/youtube";
 import { claimUsage } from "@/lib/usage";
 import { getUserFromRequest } from "@/lib/auth";
@@ -31,6 +32,9 @@ export async function POST(req: NextRequest) {
       { status: 401 },
     );
   }
+  if (rateLimited(`video:${user.id}`, 20)) {
+    return NextResponse.json({ error: TOO_MANY }, { status: 429 });
+  }
   try {
     const body = (await req.json().catch(() => ({}))) as {
       videoId?: string;
@@ -44,7 +48,48 @@ export async function POST(req: NextRequest) {
         { status: 400 },
       );
     }
-    const meta = await fetchVideoMeta(videoId);
+    // Stored row first (2026-12-18): re-checking a known video must
+    // not spend YouTube API quota, and a negatively cached video
+    // must not either. Only a genuinely new video calls YouTube.
+    // Eligibility is still rechecked live at generate/test time.
+    const { data: existingVideo } = await admin
+      .from("videos")
+      .select(
+        "id, title, creator, duration_seconds, transcript_status, transcript_text, transcript_checked_at",
+      )
+      .eq("youtube_id", videoId)
+      .single();
+    const transcriptCached =
+      existingVideo?.transcript_status === "available";
+    if (
+      existingVideo?.transcript_status === "unavailable" &&
+      Date.now() -
+        (existingVideo.transcript_checked_at
+          ? Date.parse(existingVideo.transcript_checked_at)
+          : 0) <
+        24 * 60 * 60 * 1000
+    ) {
+      return NextResponse.json(
+        {
+          error:
+            "No captions found for this video. CertifyVid needs a transcript to write questions, so this video cannot be certified yet.",
+        },
+        { status: 400 },
+      );
+    }
+    const meta = transcriptCached
+      ? {
+          videoId,
+          title: existingVideo.title as string,
+          author: existingVideo.creator as string,
+          durationSeconds: existingVideo.duration_seconds as number,
+          thumbnail: `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`,
+          isLive: false,
+          privacyStatus: "public",
+          categoryId: null,
+          embeddable: null,
+        }
+      : await fetchVideoMeta(videoId);
     if (!meta) {
       return NextResponse.json(
         { error: "Could not read this video. Check the link and try again." },
@@ -55,15 +100,6 @@ export async function POST(req: NextRequest) {
     if (ineligible) {
       return NextResponse.json({ error: ineligible }, { status: 400 });
     }
-    // Reuse a transcript already fetched for this video instead of
-    // spending another Supadata credit on every check.
-    const { data: existingVideo } = await admin
-      .from("videos")
-      .select("id, transcript_status, transcript_text, transcript_checked_at")
-      .eq("youtube_id", videoId)
-      .single();
-    const transcriptCached =
-      existingVideo?.transcript_status === "available";
     let fetchedTranscriptText: string | null = null;
     if (!transcriptCached) {
       // Negative cache: a video with no captions checked in the last

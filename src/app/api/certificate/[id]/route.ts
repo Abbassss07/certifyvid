@@ -1,29 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAdmin, missingConfigMessage } from "@/lib/supabase";
 import { VERIFY_ID_PATTERN } from "@/lib/types";
+import { rateLimited, clientIp } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
 
-// Best-effort per-instance rate limit against verify-ID enumeration.
-// Serverless instances do not share this map, so it slows scraping
-// rather than stopping it; the real defence is the lengthened ID.
-const hits = new Map<string, { count: number; resetAt: number }>();
-
-function rateLimited(req: NextRequest): boolean {
-  const ip =
-    req.headers.get("x-real-ip") ??
-    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
-    "unknown";
-  const now = Date.now();
-  const entry = hits.get(ip);
-  if (!entry || now > entry.resetAt) {
-    if (hits.size > 5000) hits.clear();
-    hits.set(ip, { count: 1, resetAt: now + 60_000 });
-    return false;
-  }
-  entry.count += 1;
-  return entry.count > 30;
-}
+// Rate limit against verify-ID enumeration; the real defence is
+// the lengthened ID. See lib/rate-limit for the limits of this.
 
 /**
  * GET /api/certificate/[id]
@@ -34,7 +17,7 @@ export async function GET(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  if (rateLimited(req)) {
+  if (rateLimited(`cert-api:${clientIp(req.headers)}`, 30)) {
     return NextResponse.json(
       { valid: false, error: "Too many lookups. Try again in a minute." },
       { status: 429 },

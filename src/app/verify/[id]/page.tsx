@@ -1,4 +1,7 @@
 import { notFound } from "next/navigation";
+import { headers } from "next/headers";
+import { cache } from "react";
+import { rateLimited, clientIp } from "@/lib/rate-limit";
 import type { Metadata } from "next";
 import CertificateCard from "@/components/CertificateCard";
 import { getSupabaseAdmin } from "@/lib/supabase";
@@ -7,7 +10,8 @@ import { RULES } from "@/lib/rules";
 
 export const dynamic = "force-dynamic";
 
-async function loadCertificate(rawId: string) {
+// cache(): metadata and page share one DB lookup per request.
+const loadCertificate = cache(async (rawId: string) => {
   const id = rawId.trim().toUpperCase();
   if (!VERIFY_ID_PATTERN.test(id)) return null;
   const admin = getSupabaseAdmin();
@@ -20,7 +24,7 @@ async function loadCertificate(rawId: string) {
     .eq("verify_id", id)
     .single();
   return data;
-}
+});
 
 export async function generateMetadata({
   params,
@@ -52,6 +56,18 @@ export default async function VerifyIdPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+  // Slow verify-ID enumeration through the page itself; the API
+  // limit alone was bypassable here (2026-12-18).
+  if (rateLimited(`verify-page:${clientIp(await headers())}`, 60)) {
+    return (
+      <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
+        <h1 className="font-display text-3xl font-extrabold">Too many lookups</h1>
+        <p className="mt-4 leading-relaxed text-ink-soft">
+          Please wait a minute and try again.
+        </p>
+      </div>
+    );
+  }
   const admin = getSupabaseAdmin();
   if (!admin) {
     return (
@@ -77,7 +93,7 @@ export default async function VerifyIdPage({
     ...(durationSeconds
       ? [["Video length", formatDuration(durationSeconds)] as [string, string]]
       : []),
-    ["Watch gate", "At least 80 percent watched before the test unlocked, speed up to 2x"],
+    ["Watch gate", "Recorded watch progress reached at least 80 percent before the test unlocked, speed up to 2x"],
     [
       "Questions",
       `${RULES.questionsPerTest} questions drawn at random from ${RULES.questionsPerVideo} generated for this video`,
@@ -87,7 +103,7 @@ export default async function VerifyIdPage({
     ["Attempts", "1 attempt per video per 24 hours, first pass locks the score"],
     [
       "Anti-cheat",
-      "Fullscreen test, switching tabs, minimising, leaving fullscreen, or opening developer tools ends the test as a fail. Correct answers are never shown.",
+      "In the browser, switching tabs, minimising, leaving fullscreen, or opening developer tools ends the test as a fail. Correct answers are never shown.",
     ],
   ];
   return (
@@ -130,8 +146,8 @@ export default async function VerifyIdPage({
         </dl>
         <p className="mt-4 text-sm text-muted">
           A CertifyVid certificate is not an accredited qualification. It
-          confirms this person watched the video and passed this timed test
-          about it.
+          records that this account reached the watch gate and passed this
+          timed test about the video.
         </p>
       </section>
     </div>
