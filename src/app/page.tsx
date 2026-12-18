@@ -74,15 +74,15 @@ async function SpecimenRecord() {
       </div>
       <dl className="px-5 py-5">
         <dt className="text-xs uppercase tracking-wide text-muted">Issued to</dt>
-        <dd className="mt-1 font-display text-3xl font-extrabold tracking-tight">Your name here</dd>
+        <dd className="mt-1 font-display text-3xl font-extrabold tracking-tight">Mohammed Abbas</dd>
         <dt className="mt-5 text-xs uppercase tracking-wide text-muted">Video</dt>
         <dd className="mt-1 font-medium leading-snug">
-          The teaching video you finished
+          AI Agents For Beginners · freeCodeCamp.org · about 3 hours
         </dd>
         <div className="mt-6 grid grid-cols-3 gap-4 border-t border-line pt-4">
           <div>
             <dt className="text-xs uppercase tracking-wide text-muted">Score</dt>
-            <dd className="mt-1 font-mono text-lg font-semibold">16 / 20</dd>
+            <dd className="mt-1 font-mono text-lg font-semibold">18 / 20</dd>
           </div>
           <div>
             <dt className="text-xs uppercase tracking-wide text-muted">Watch gate</dt>
@@ -96,7 +96,7 @@ async function SpecimenRecord() {
         <div className="mt-5 flex items-end justify-between gap-4 border-t border-line pt-4">
           <div>
             <dt className="text-xs uppercase tracking-wide text-muted">Verify ID</dt>
-            <dd className="mt-1 font-mono text-sm font-semibold">CV-XXXX-XX</dd>
+            <dd className="mt-1 font-mono text-sm font-semibold">CV-EXAMPLE</dd>
             <dd className="mt-1 font-mono text-xs text-muted">
               certifyvid.online/verify
             </dd>
@@ -321,7 +321,7 @@ export default function Home() {
                 Verify a certificate
               </Link>
             </div>
-            <figure className="poster-shadow relative rotate-[-0.6deg] rounded-[18px] border-2 border-ink bg-white p-1.5">
+            <figure className="poster-shadow relative rotate-[-0.6deg] rounded-[18px] border-2 border-ink bg-white p-1.5 text-ink">
               <div className="rounded-[14px] border border-line px-6 py-8 sm:px-10">
                 <div className="flex items-start justify-between gap-4">
                   <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted">
@@ -334,37 +334,37 @@ export default function Home() {
                 </p>
                 <p className="mt-8 text-sm text-muted">This is to certify that</p>
                 <p className="mt-1 border-b border-ink pb-2 font-serif text-3xl font-semibold">
-                  Your name here
+                  Mohammed Abbas
                 </p>
                 <p className="mt-5 leading-relaxed text-ink-soft">
-                  completed the video and passed the timed assessment.
+                  completed the video below and passed the timed assessment.
                 </p>
                 <dl className="mt-6 grid gap-4 sm:grid-cols-3">
                   <div>
                     <dt className="text-xs uppercase tracking-wide text-muted">Video</dt>
-                    <dd className="mt-1 font-medium leading-snug">The teaching video you finished</dd>
+                    <dd className="mt-1 font-medium leading-snug">AI Agents For Beginners (about 3 hours)</dd>
                   </div>
                   <div>
                     <dt className="text-xs uppercase tracking-wide text-muted">Creator</dt>
-                    <dd className="mt-1 font-medium leading-snug">The channel that made it</dd>
+                    <dd className="mt-1 font-medium leading-snug">freeCodeCamp.org</dd>
                   </div>
                   <div>
                     <dt className="text-xs uppercase tracking-wide text-muted">Date issued</dt>
-                    <dd className="mt-1 font-mono font-semibold">On your pass</dd>
+                    <dd className="mt-1 font-mono font-semibold">Dec 18, 2026</dd>
                   </div>
                 </dl>
                 <dl className="mt-8 grid grid-cols-3 gap-4 border-t border-line pt-5">
                   <div>
                     <dt className="text-xs uppercase tracking-wide text-muted">Score</dt>
-                    <dd className="mt-1 font-mono font-semibold">16 / 20</dd>
+                    <dd className="mt-1 font-mono font-semibold">18 / 20</dd>
                   </div>
                   <div>
                     <dt className="text-xs uppercase tracking-wide text-muted">Pass mark</dt>
-                    <dd className="mt-1 font-mono font-semibold">75%</dd>
+                    <dd className="mt-1 font-mono font-semibold">15 / 20</dd>
                   </div>
                   <div>
                     <dt className="text-xs uppercase tracking-wide text-muted">Verify ID</dt>
-                    <dd className="mt-1 font-mono text-sm font-semibold">CV-XXXX-XX</dd>
+                    <dd className="mt-1 font-mono text-sm font-semibold">CV-EXAMPLE</dd>
                   </div>
                 </dl>
               </div>
