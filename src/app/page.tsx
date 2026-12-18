@@ -61,7 +61,7 @@ const FAQ: [string, string][] = [
 /* The specimen record: shows the payoff as a document stub, clearly
    labelled so no example data reads as a real certificate. */
 async function SpecimenRecord() {
-  const qr = await qrDataUrl("https://certifyvid.vercel.app/verify");
+  const qr = await qrDataUrl("https://certifyvid.online/verify");
   return (
     <figure className="poster-shadow relative rotate-[-1.5deg] rounded-[18px] border-2 border-ink bg-white">
       <div className="flex items-center justify-between rounded-t-[16px] bg-cobalt px-5 py-3 text-white">
@@ -98,7 +98,7 @@ async function SpecimenRecord() {
             <dt className="text-xs uppercase tracking-wide text-muted">Verify ID</dt>
             <dd className="mt-1 font-mono text-sm font-semibold">CV-XXXX-XX</dd>
             <dd className="mt-1 font-mono text-xs text-muted">
-              certifyvid.vercel.app/verify
+              certifyvid.online/verify
             </dd>
           </div>
           {/* eslint-disable-next-line @next/next/no-img-element */}

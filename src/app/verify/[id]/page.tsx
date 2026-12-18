@@ -65,7 +65,7 @@ export default async function VerifyIdPage({
   }
   const data = await loadCertificate(id);
   if (!data) notFound();
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://certifyvid.vercel.app";
+  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://certifyvid.online";
   const verifyUrl = `${baseUrl}/verify/${data.verify_id}`;
   const qr = await qrDataUrl(verifyUrl);
   const video = data.videos as unknown as { duration_seconds: number } | null;

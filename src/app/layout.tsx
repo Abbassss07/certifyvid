@@ -29,7 +29,7 @@ const plexMono = IBM_Plex_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL ?? "https://certifyvid.vercel.app",
+    process.env.NEXT_PUBLIC_SITE_URL ?? "https://certifyvid.online",
   ),
   title: "CertifyVid, Your YouTube learning, verified.",
   icons: { icon: "/icon.svg" },
