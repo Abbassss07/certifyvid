@@ -106,9 +106,9 @@ async function SpecimenRecord() {
         </div>
       </dl>
       <span aria-hidden="true" className="stamp absolute -bottom-8 -right-3 flex h-28 w-28 rotate-[-10deg] flex-col items-center justify-center text-center sm:-right-7">
-        <span className="font-mono text-[10px] font-bold uppercase tracking-[0.18em]">Specimen</span>
+        <span className="whitespace-nowrap font-mono text-[10px] font-bold uppercase leading-tight tracking-[0.12em]">Specimen</span>
         <span className="text-2xl font-extrabold leading-none">✓</span>
-        <span className="font-mono text-[9px] font-bold uppercase tracking-[0.18em]">CertifyVid</span>
+        <span className="whitespace-nowrap font-mono text-[9px] font-bold uppercase leading-tight tracking-[0.1em]">CertifyVid</span>
       </span>
       <figcaption className="rounded-b-[16px] border-t border-line px-5 py-3 pr-24 text-[13px] leading-relaxed text-ink-soft">
         Specimen only. Your record carries your Google account name, the real

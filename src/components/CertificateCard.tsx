@@ -48,10 +48,10 @@ export default function CertificateCard({
             <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted">
               CertifyVid · Verified assessment
             </p>
-            <span aria-hidden="true" className="stamp flex h-20 w-20 shrink-0 rotate-[-10deg] flex-col items-center justify-center text-center print:h-16 print:w-16">
-              <span className="font-mono text-[9px] font-bold uppercase tracking-[0.18em]">Verified</span>
+            <span aria-hidden="true" className="stamp flex h-[88px] w-[88px] shrink-0 rotate-[-10deg] flex-col items-center justify-center text-center">
+              <span className="whitespace-nowrap font-mono text-[8px] font-bold uppercase leading-tight tracking-[0.12em]">Verified</span>
               <span className="text-xl font-extrabold leading-none">✓</span>
-              <span className="font-mono text-[8px] font-bold uppercase tracking-[0.18em]">CertifyVid</span>
+              <span className="whitespace-nowrap font-mono text-[7.5px] font-bold uppercase leading-tight tracking-[0.1em]">CertifyVid</span>
             </span>
           </div>
           <h2 className="mt-5 font-serif text-4xl leading-tight sm:text-5xl print:text-4xl">
